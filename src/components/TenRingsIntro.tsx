@@ -211,12 +211,12 @@ export const TenRingsIntro = ({ onComplete }: TenRingsIntroProps) => {
     };
     window.addEventListener("resize", onResize, { passive: true });
 
-    // Pre-rendered optical sprites (ZERO per-frame shadowBlur or createRadialGradient!)
+    // Pre-rendered soft cyan/blue ambient halo (no harsh white core or glare)
     const bloomSprite = createGlowSprite(
       256,
-      "rgba(224, 242, 254, 0.95)",
-      "rgba(56, 189, 248, 0.55)",
-      "rgba(14, 165, 233, 0.14)"
+      "rgba(56, 189, 248, 0.32)",
+      "rgba(14, 165, 233, 0.15)",
+      "rgba(2, 132, 199, 0.04)"
     );
     const particleSprites = [
       createGlowSprite(32, "rgba(224,242,254,1)", "rgba(56,189,248,0.85)", "rgba(14,165,233,0.18)"), // cyan
@@ -444,12 +444,13 @@ export const TenRingsIntro = ({ onComplete }: TenRingsIntroProps) => {
       // Switch to GPU additive blending for all optical energy effects
       ctx.globalCompositeOperation = "lighter";
 
-      // Ambient reactor bloom via pre-rendered sprite (zero gradient allocation!)
+      // Subtle ambient cyan/blue halo that fades gently (never washes out icons)
       const bloomSize =
-        baseR * (1.5 + awakeT * 1.1 + convergeT * 0.7 + blastT * 5.2);
+        baseR * (1.4 + awakeT * 0.7 + convergeT * 0.35 + blastT * 1.45);
       const bloomAlpha =
-        (0.24 + awakeT * 0.24 + convergeT * 0.35 + blastT * 0.45) *
-        (1 - revealT * 0.9);
+        (0.2 + awakeT * 0.14 + convergeT * 0.12) *
+        (1 - blastT * 0.55) *
+        (1 - revealT);
       if (bloomAlpha > 0.01) {
         ctx.globalAlpha = clamp01(bloomAlpha);
         ctx.drawImage(
@@ -486,22 +487,22 @@ export const TenRingsIntro = ({ onComplete }: TenRingsIntroProps) => {
       drawRingAdditive(cx, cy, outerR, outerTiltX, outerTiltZ, ringAlpha * 0.95, phaseOuter, "#0ea5e9", "#7dd3fc", true);
       drawRingAdditive(cx, cy, innerR, innerTiltX, innerTiltZ, ringAlpha * 0.88, phaseInner, "#38bdf8", "#e0f2fe", true);
 
-      // Additive shockwave blast rings
+      // Subtle cyan/blue energy ripples on exit (no overpowering white rings)
       if (blastT > 0) {
         for (let s = 0; s < 3; s++) {
-          const local = clamp01((blastT - s * 0.13) / 0.87);
+          const local = clamp01((blastT - s * 0.14) / 0.86);
           if (local <= 0) continue;
-          const sr = baseR * (0.25 + easeOutCubic(local) * 4.4);
-          const sa = (1 - local) * (s === 0 ? 0.85 : 0.55);
+          const sr = baseR * (0.4 + easeOutCubic(local) * 3.1);
+          const sa = (1 - local) * (s === 0 ? 0.38 : s === 1 ? 0.28 : 0.2);
           ctx.beginPath();
           ctx.arc(cx, cy, sr, 0, Math.PI * 2);
-          ctx.strokeStyle = s === 0 ? "#e0f2fe" : s === 1 ? "#38bdf8" : "#34d399";
-          ctx.globalAlpha = sa * 0.45;
-          ctx.lineWidth = (1 - local) * 18 + 3;
+          ctx.strokeStyle = s === 0 ? "#38bdf8" : s === 1 ? "#0ea5e9" : "#34d399";
+          ctx.globalAlpha = sa * 0.4;
+          ctx.lineWidth = (1 - local) * 5 + 1.5;
           ctx.stroke();
 
           ctx.globalAlpha = sa;
-          ctx.lineWidth = (1 - local) * 5 + 1;
+          ctx.lineWidth = (1 - local) * 1.8 + 0.8;
           ctx.stroke();
         }
       }
@@ -627,20 +628,6 @@ export const TenRingsIntro = ({ onComplete }: TenRingsIntroProps) => {
           prevZ[idx] = nextZ;
           el.style.zIndex = String(nextZ);
         }
-      }
-
-      // Soft cinematic flash via bloom sprite at blast peak
-      if (blastT > 0.04) {
-        const flashAlpha = Math.sin(clamp01(blastT) * Math.PI) * 0.55;
-        const flashSize = Math.max(width, height) * 1.45;
-        ctx.globalAlpha = clamp01(flashAlpha);
-        ctx.drawImage(
-          bloomSprite,
-          cx - flashSize * 0.5,
-          cy - flashSize * 0.5,
-          flashSize,
-          flashSize
-        );
       }
 
       // Central monogram core
