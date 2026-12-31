@@ -93,7 +93,7 @@ export const Navbar = () => {
 
       <nav
         aria-label="Primary navigation"
-        className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8"
+        className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8"
       >
         <a
           href="#top"
@@ -101,28 +101,28 @@ export const Navbar = () => {
             setActiveId("");
             setMobileOpen(false);
           }}
-          className="inline-flex items-center gap-2.5 rounded-lg py-1 font-display text-sm font-bold tracking-tight text-slate-50 transition hover:opacity-90"
+          className="inline-flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg py-1 font-display transition hover:opacity-90"
         >
-          <BrandMark className="h-8 w-8 shrink-0" />
-          <span className="flex items-baseline gap-2">
-            <span className="tracking-wide text-slate-50">
-              {profile.shortName}
+          <BrandMark className="h-9 w-9 shrink-0" />
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="whitespace-nowrap text-sm font-bold tracking-tight text-slate-50 sm:text-base">
+              {profile.name}
             </span>
-            <span className="hidden font-sans text-xs font-medium text-slate-400 sm:inline">
+            <span className="hidden font-sans text-xs font-medium text-slate-400 sm:block">
               {profile.title}
             </span>
           </span>
         </a>
 
         {/* Desktop links */}
-        <div className="hidden items-center gap-1 rounded-full border border-slate-800/80 bg-surface/70 p-1 md:flex">
+        <div className="hidden items-center gap-0.5 rounded-full border border-slate-800/80 bg-surface/70 p-1 md:flex lg:gap-1">
           {navLinks.map((link) => {
             const isActive = activeId === link.id;
             return (
               <a
                 key={link.id}
                 href={link.href}
-                className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`relative whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors lg:px-3.5 ${
                   isActive
                     ? "text-slate-50"
                     : "text-slate-300 hover:text-slate-50"
@@ -141,10 +141,10 @@ export const Navbar = () => {
           })}
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2.5">
           <a
             href="#contact"
-            className="hidden rounded-full border border-sky-400/40 bg-sky-500/15 px-4 py-1.5 text-xs font-semibold text-sky-100 transition hover:bg-sky-400 hover:text-slate-950 sm:inline-flex"
+            className="hidden whitespace-nowrap rounded-full border border-sky-400/40 bg-sky-500/15 px-4 py-1.5 text-xs font-semibold text-sky-100 transition hover:bg-sky-400 hover:text-slate-950 lg:inline-flex"
           >
             Let&apos;s talk
           </a>

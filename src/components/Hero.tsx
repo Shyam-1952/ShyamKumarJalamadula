@@ -63,19 +63,18 @@ export const Hero = () => {
             <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-sky-400">
               {profile.title}
             </p>
-            <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-50 sm:text-5xl lg:text-[3.35rem]">
-              Shipping resilient{" "}
-              <span className="bg-gradient-to-r from-sky-300 via-sky-400 to-emerald-300 bg-clip-text text-transparent">
-                Azure infrastructure
-              </span>{" "}
-              &amp; automated CI/CD.
-            </h1>
-            <p className="max-w-xl text-base leading-relaxed text-slate-300">
-              Hi, I&apos;m{" "}
-              <span className="font-semibold text-slate-100">
+            <h1 className="font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-slate-50 sm:text-5xl lg:text-[3.5rem]">
+              <span className="bg-gradient-to-r from-slate-50 via-sky-200 to-sky-400 bg-clip-text text-transparent">
                 {profile.name}
               </span>
-              . I architect Terraform IaC, multistage Jenkins &amp; Azure DevOps
+            </h1>
+            <p className="font-display text-lg font-semibold leading-snug text-slate-100 sm:text-xl">
+              Shipping resilient{" "}
+              <span className="text-sky-300">Azure infrastructure</span> &amp;
+              automated CI/CD pipelines.
+            </p>
+            <p className="max-w-xl text-base leading-relaxed text-slate-300">
+              I architect Terraform IaC, multistage Jenkins &amp; Azure DevOps
               pipelines, and observable AKS platforms built for predictable,
               secure releases.
             </p>
