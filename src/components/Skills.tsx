@@ -1,33 +1,117 @@
+import { AnimatePresence, motion } from "framer-motion";
+import { useState, type ReactNode } from "react";
+import {
+  skillCategories,
+  skillFilters,
+  type SkillDomain,
+  type SkillGroupKey
+} from "../data/skills";
+import {
+  IconCloud,
+  IconContainer,
+  IconGitBranch,
+  IconLayers,
+  IconShield,
+  IconTerminal
+} from "./Icons";
 import { Section } from "./Section";
-import { skillCategories } from "../data/skills";
+
+const domainIcons: Record<SkillDomain, ReactNode> = {
+  cloud: <IconCloud className="h-5 w-5 text-sky-400" />,
+  delivery: <IconGitBranch className="h-5 w-5 text-sky-400" />,
+  containers: <IconContainer className="h-5 w-5 text-sky-400" />,
+  iac: <IconLayers className="h-5 w-5 text-emerald-400" />,
+  security: <IconShield className="h-5 w-5 text-emerald-400" />,
+  systems: <IconTerminal className="h-5 w-5 text-sky-400" />
+};
 
 export const Skills = () => {
+  const [filter, setFilter] = useState<SkillGroupKey>("all");
+
+  const visibleCategories =
+    filter === "all"
+      ? skillCategories
+      : skillCategories.filter((cat) => cat.group === filter);
+
   return (
-    <Section id="skills" title="Skills & Tools" eyebrow="Tech stack">
-      <p className="text-sm text-slate-300 max-w-2xl">
-        I work across the full DevOps toolchain: from provisioning Azure
-        infrastructure with Terraform to shipping containerized workloads with
-        CI/CD pipelines and end-to-end observability.
-      </p>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {skillCategories.map((category) => (
-          <div
-            key={category.name}
-            className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4"
-          >
-            <h3 className="text-sm font-semibold text-slate-100 mb-2">
-              {category.name}
-            </h3>
-            <ul className="space-y-1.5 text-xs text-slate-300">
-              {category.items.map((item) => (
-                <li key={item} className="flex gap-2">
-                  <span className="mt-[6px] h-1.5 w-1.5 rounded-full bg-sky-400" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+    <Section
+      id="skills"
+      index="01"
+      eyebrow="Technical Stack"
+      title="Tools I ship production systems with"
+      description="Focused across Microsoft Azure, automated delivery pipelines, container orchestration, Infrastructure as Code, and cloud-native observability."
+    >
+      {/* Filter Bar */}
+      <div
+        role="tablist"
+        aria-label="Filter skills by domain"
+        className="flex flex-wrap gap-2"
+      >
+        {skillFilters.map((item) => {
+          const active = filter === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setFilter(item.key)}
+              className={`relative rounded-xl border px-4 py-2 text-xs font-medium transition-colors sm:text-sm ${
+                active
+                  ? "border-sky-500/40 text-sky-100"
+                  : "border-slate-800 bg-surface/60 text-slate-300 hover:border-slate-700 hover:text-white"
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="skills-filter-pill"
+                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-sky-500/15"
+                />
+              )}
+              <span className="relative z-10">{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Responsive 3-column bento grid */}
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <AnimatePresence mode="popLayout">
+          {visibleCategories.map((category) => (
+            <motion.article
+              layout
+              key={category.id}
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.24 }}
+              className="card-surface-interactive flex flex-col gap-5 p-6"
+            >
+              <div className="space-y-2.5">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/90">
+                  {domainIcons[category.id]}
+                </div>
+                <h3 className="font-display text-lg font-semibold text-slate-50">
+                  {category.name}
+                </h3>
+                <p className="text-sm leading-relaxed text-slate-400">
+                  {category.description}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {category.items.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-lg border border-slate-700/70 bg-slate-900/80 px-2.5 py-1 font-mono text-xs text-slate-200"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </motion.article>
+          ))}
+        </AnimatePresence>
       </div>
     </Section>
   );

@@ -1,60 +1,199 @@
+import { useState } from "react";
+import { profile } from "../data/profile";
+import {
+  IconArrowUpRight,
+  IconCheck,
+  IconCopy,
+  IconEye,
+  IconGitHub,
+  IconMail,
+  IconMapPin,
+  IconPhone
+} from "./Icons";
 import { Section } from "./Section";
 
 export const Contact = () => {
+  const [copiedField, setCopiedField] = useState<"email" | "phone" | null>(null);
+  const [phoneVisible, setPhoneVisible] = useState(false);
+
+  const copyText = async (value: string, field: "email" | "phone") => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(field);
+      window.setTimeout(() => setCopiedField(null), 1800);
+    } catch {
+      setCopiedField(null);
+    }
+  };
+
   return (
-    <Section id="contact" title="Contact" eyebrow="Let&apos;s work together">
-      <div className="grid gap-6 md:grid-cols-[2fr,1.5fr] items-start">
-        <div className="space-y-3 text-sm text-slate-300">
-          <p>
-            I&apos;m open to roles as a DevOps / Cloud / Platform Engineer with
-            a focus on Azure, CI/CD, containers, and Infrastructure as Code.
-          </p>
-          <p>
-            Based in India and comfortable with onsite, hybrid, or remote setups
-            for the right opportunity.
-          </p>
-          <p className="text-slate-400 text-xs">
-            If you&apos;d like to talk about a role, a project, or just compare
-            Azure/Terraform approaches, feel free to reach out.
-          </p>
+    <Section
+      id="contact"
+      index="05"
+      eyebrow="Let's work together"
+      title="Open to DevOps, Cloud & Platform roles"
+      description="If you're hiring for Azure, Terraform, CI/CD, or Kubernetes platform engineering—or want to trade notes on delivery architecture—I'd love to connect."
+    >
+      <div className="grid gap-6 lg:grid-cols-[1.1fr,1fr]">
+        {/* Availability summary card */}
+        <div className="card-surface flex flex-col justify-between gap-6 p-6 sm:p-8">
+          <div className="space-y-4">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 font-mono text-xs font-medium text-emerald-300">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
+              {profile.availability}
+            </span>
+            <p className="text-base leading-relaxed text-slate-200">
+              I bring 2+ years of practical experience keeping Azure
+              environments reproducible, delivery pipelines fast, and AKS
+              workloads observable.
+            </p>
+            <p className="inline-flex items-center gap-2 text-sm text-slate-400">
+              <IconMapPin className="h-4 w-4 text-sky-400" />
+              <span>
+                {profile.location} · {profile.workModes}
+              </span>
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3 pt-2">
+            <a
+              href={`mailto:${profile.email}?subject=Opportunity%20for%20DevOps%20%26%20Azure%20Engineer`}
+              className="inline-flex items-center gap-2 rounded-xl bg-sky-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-sky-300"
+            >
+              <IconMail className="h-4 w-4" />
+              <span>Send an email</span>
+            </a>
+            <a
+              href={profile.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-surface-elevated px-5 py-3 text-sm font-semibold text-slate-100 transition hover:border-sky-400/50 hover:text-white"
+            >
+              <IconGitHub className="h-4 w-4" />
+              <span>GitHub</span>
+              <IconArrowUpRight className="h-4 w-4" />
+            </a>
+          </div>
         </div>
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 text-sm">
-          <dl className="space-y-2">
-            <div>
-              <dt className="text-xs text-slate-400">Email</dt>
-              <dd>
+
+        {/* Direct contact details */}
+        <div className="card-surface space-y-4 p-6 sm:p-8">
+          <p className="font-mono text-xs uppercase tracking-[0.16em] text-slate-400">
+            Direct Channels
+          </p>
+
+          {/* Email */}
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-[#060a14] p-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-sky-500/25 bg-sky-500/10 text-sky-400">
+                <IconMail className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-mono text-xs text-slate-400">Email</p>
                 <a
-                  href="mailto:j.shyam9999@gmail.com"
-                  className="text-sky-400 hover:underline"
+                  href={`mailto:${profile.email}`}
+                  className="block truncate text-sm font-medium text-slate-100 hover:text-sky-300"
                 >
-                  j.shyam9999@gmail.com
+                  {profile.email}
                 </a>
-              </dd>
+              </div>
             </div>
-            <div>
-              <dt className="text-xs text-slate-400">Phone</dt>
-              <dd className="text-slate-200">+91 84640 39260</dd>
+            <button
+              type="button"
+              onClick={() => copyText(profile.email, "email")}
+              aria-label="Copy email address"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-200 transition hover:border-sky-500/50 hover:text-sky-200"
+            >
+              {copiedField === "email" ? (
+                <>
+                  <IconCheck className="h-3.5 w-3.5 text-emerald-400" />
+                  <span className="text-emerald-300">Copied</span>
+                </>
+              ) : (
+                <>
+                  <IconCopy className="h-3.5 w-3.5" />
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Phone (click-to-reveal to discourage automated scraping) */}
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-[#060a14] p-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+                <IconPhone className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-mono text-xs text-slate-400">Phone</p>
+                {phoneVisible ? (
+                  <a
+                    href={`tel:${profile.phone.replace(/\s+/g, "")}`}
+                    className="block truncate text-sm font-medium text-slate-100 hover:text-emerald-300"
+                  >
+                    {profile.phone}
+                  </a>
+                ) : (
+                  <p className="font-mono text-sm text-slate-300">
+                    +91 ••••• ••260
+                  </p>
+                )}
+              </div>
             </div>
-            <div>
-              <dt className="text-xs text-slate-400">GitHub</dt>
-              <dd>
-                <a
-                  href="https://github.com/Shyam-1952"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-sky-400 hover:underline break-all"
-                >
-                  github.com/Shyam-1952
-                </a>
-              </dd>
+            {phoneVisible ? (
+              <button
+                type="button"
+                onClick={() => copyText(profile.phone, "phone")}
+                aria-label="Copy phone number"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-200 transition hover:border-emerald-500/50 hover:text-emerald-200"
+              >
+                {copiedField === "phone" ? (
+                  <>
+                    <IconCheck className="h-3.5 w-3.5 text-emerald-400" />
+                    <span className="text-emerald-300">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <IconCopy className="h-3.5 w-3.5" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setPhoneVisible(true)}
+                aria-label="Reveal phone number"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-200 transition hover:border-sky-500/50 hover:text-sky-200"
+              >
+                <IconEye className="h-3.5 w-3.5" />
+                <span>Reveal</span>
+              </button>
+            )}
+          </div>
+
+          {/* GitHub */}
+          <a
+            href={profile.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-[#060a14] p-4 transition hover:border-sky-500/40"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-900 text-slate-100">
+                <IconGitHub className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="font-mono text-xs text-slate-400">GitHub</p>
+                <p className="truncate text-sm font-medium text-sky-300">
+                  {profile.githubLabel}
+                </p>
+              </div>
             </div>
-          </dl>
+            <IconArrowUpRight className="h-4 w-4 shrink-0 text-slate-400" />
+          </a>
         </div>
       </div>
-      <p className="pt-6 text-[11px] text-slate-500">
-        This portfolio is built with React, TypeScript, Tailwind CSS, Framer
-        Motion, and is ready to be deployed on GitHub Pages with CI/CD.
-      </p>
     </Section>
   );
 };

@@ -1,39 +1,189 @@
-const links = [
-  { href: "#skills", label: "Skills" },
-  { href: "#experience", label: "Experience" },
-  { href: "#projects", label: "Projects" },
-  { href: "#case-studies", label: "Case Studies" },
-  { href: "#contact", label: "Contact" }
-];
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { useEffect, useState } from "react";
+import { navLinks, profile } from "../data/profile";
+import { IconMenu, IconX } from "./Icons";
 
 export const Navbar = () => {
+  const [activeId, setActiveId] = useState<string>("");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001
+  });
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const sectionIds = navLinks.map((l) => l.id);
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: "-25% 0px -55% 0px",
+        threshold: [0.1, 0.25, 0.5]
+      }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   return (
-    <header className="fixed top-0 inset-x-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur">
-      <nav className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 h-16">
-        <a href="#top" className="text-sm font-semibold tracking-tight">
-          <span className="text-sky-400">SHYAM</span>{" "}
-          <span className="text-slate-200 hidden sm:inline">
-            · DevOps Engineer
+    <header
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
+        scrolled || mobileOpen
+          ? "border-slate-800/90 bg-canvas/90 backdrop-blur-xl"
+          : "border-transparent bg-canvas/60 backdrop-blur-md"
+      }`}
+    >
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX, transformOrigin: "0% 50%" }}
+        className="h-[2px] w-full bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400"
+      />
+
+      <nav
+        aria-label="Primary navigation"
+        className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8"
+      >
+        <a
+          href="#top"
+          onClick={() => {
+            setActiveId("");
+            setMobileOpen(false);
+          }}
+          className="inline-flex items-center gap-2.5 rounded-lg py-1 font-display text-sm font-bold tracking-tight text-slate-50 transition hover:opacity-90"
+        >
+          <span
+            aria-hidden="true"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-sky-500/35 bg-sky-500/10 font-mono text-xs font-semibold text-sky-300"
+          >
+            &gt;_
+          </span>
+          <span className="flex items-baseline gap-2">
+            <span className="tracking-wide text-slate-50">
+              {profile.shortName}
+            </span>
+            <span className="hidden font-sans text-xs font-medium text-slate-400 sm:inline">
+              {profile.title}
+            </span>
           </span>
         </a>
-        <div className="hidden md:flex items-center gap-6 text-xs font-medium text-slate-300">
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="hover:text-sky-400 transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
+
+        {/* Desktop links */}
+        <div className="hidden items-center gap-1 rounded-full border border-slate-800/80 bg-surface/70 p-1 md:flex">
+          {navLinks.map((link) => {
+            const isActive = activeId === link.id;
+            return (
+              <a
+                key={link.id}
+                href={link.href}
+                className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  isActive
+                    ? "text-slate-50"
+                    : "text-slate-300 hover:text-slate-50"
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-full border border-sky-500/35 bg-sky-500/15"
+                  />
+                )}
+                <span className="relative z-10">{link.label}</span>
+              </a>
+            );
+          })}
         </div>
-        <a
-          href="#contact"
-          className="text-xs font-medium rounded-full border border-sky-500/60 bg-sky-500/10 px-4 py-1.5 text-sky-100 hover:bg-sky-500 hover:text-slate-950 transition"
-        >
-          Let&apos;s talk
-        </a>
+
+        <div className="flex items-center gap-2.5">
+          <a
+            href="#contact"
+            className="hidden rounded-full border border-sky-400/40 bg-sky-500/15 px-4 py-1.5 text-xs font-semibold text-sky-100 transition hover:bg-sky-400 hover:text-slate-950 sm:inline-flex"
+          >
+            Let&apos;s talk
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-menu"
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-800 bg-surface/90 text-slate-200 transition hover:border-sky-500/40 hover:text-white md:hidden"
+          >
+            {mobileOpen ? (
+              <IconX className="h-5 w-5" />
+            ) : (
+              <IconMenu className="h-5 w-5" />
+            )}
+          </button>
+        </div>
       </nav>
+
+      {/* Mobile menu */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            id="mobile-nav-menu"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="overflow-hidden border-t border-slate-800/80 bg-canvas/95 backdrop-blur-xl md:hidden"
+          >
+            <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 sm:px-6">
+              {navLinks.map((link) => {
+                const isActive = activeId === link.id;
+                return (
+                  <a
+                    key={link.id}
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`rounded-xl px-4 py-3 text-sm font-medium transition ${
+                      isActive
+                        ? "border border-sky-500/30 bg-sky-500/10 text-sky-200"
+                        : "text-slate-200 hover:bg-surface-elevated hover:text-white"
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

@@ -1,52 +1,115 @@
+export type SkillDomain =
+  | "cloud"
+  | "delivery"
+  | "containers"
+  | "iac"
+  | "security"
+  | "systems";
+
+export type SkillGroupKey =
+  | "all"
+  | "cloud-iac"
+  | "cicd-containers"
+  | "observability";
+
 export type SkillCategory = {
+  id: SkillDomain;
   name: string;
+  group: Exclude<SkillGroupKey, "all">;
+  description: string;
   items: string[];
 };
 
+export const skillFilters: { key: SkillGroupKey; label: string }[] = [
+  { key: "all", label: "All Stack" },
+  { key: "cloud-iac", label: "Cloud & IaC" },
+  { key: "cicd-containers", label: "CI/CD & Containers" },
+  { key: "observability", label: "Monitoring & Security" }
+];
+
 export const skillCategories: SkillCategory[] = [
   {
-    name: "Cloud & Platform",
+    id: "cloud",
+    name: "Cloud & Networking",
+    group: "cloud-iac",
+    description: "Core Microsoft Azure infrastructure, identity, and perimeter networking.",
     items: [
-      "Microsoft Azure (VMs, VNets, NSGs, ASGs, Load Balancer)",
-      "Storage, App Service, Azure SQL",
-      "Azure AD, VPN Gateway, Azure Firewall"
+      "Azure VMs",
+      "VNets & Subnets",
+      "NSGs & ASGs",
+      "Load Balancer",
+      "Application Gateway",
+      "Azure SQL",
+      "App Service",
+      "Storage Accounts",
+      "Azure AD",
+      "VPN Gateway",
+      "Azure Firewall"
     ]
   },
   {
-    name: "CI/CD & SCM",
+    id: "delivery",
+    name: "CI/CD & Source Control",
+    group: "cicd-containers",
+    description: "Automated build, test, approval, and multi-environment release pipelines.",
     items: [
-      "Azure DevOps (Classic & YAML pipelines)",
-      "Jenkins (Multistage pipelines, credentials, integrations)",
+      "Azure DevOps YAML",
+      "Classic Pipelines",
+      "Jenkins Multistage",
       "GitHub Actions",
-      "Git, GitHub, Azure Repos"
+      "Git & Branching",
+      "GitHub",
+      "Azure Repos"
     ]
   },
   {
+    id: "containers",
     name: "Containers & Orchestration",
+    group: "cicd-containers",
+    description: "Reproducible container builds and production Kubernetes cluster operations.",
     items: [
-      "Docker (images, registries, multi-stage builds)",
+      "Docker",
+      "Multi-stage Builds",
       "Kubernetes (AKS)",
-      "Helm",
-      "Azure Container Registry (ACR)"
+      "Helm Charts",
+      "Azure Container Registry",
+      "Namespaces & Ingress"
     ]
   },
   {
-    name: "Infrastructure as Code & Config",
+    id: "iac",
+    name: "Infrastructure as Code",
+    group: "cloud-iac",
+    description: "Modular, version-controlled provisioning and configuration automation.",
     items: [
-      "Terraform (modules, workspaces, remote state, dynamic blocks)",
-      "Ansible (playbooks, roles, inventories)"
+      "Terraform Modules",
+      "Workspaces",
+      "Remote State",
+      "Dynamic Blocks",
+      "Ansible Playbooks",
+      "Roles & Inventories"
     ]
   },
   {
-    name: "Monitoring & Security",
+    id: "security",
+    name: "Observability & Security",
+    group: "observability",
+    description: "Metrics, alerting, static analysis, and container vulnerability scanning.",
     items: [
-      "Prometheus & Grafana",
-      "Azure Monitor, Log Analytics",
-      "SonarQube, Trivy, Defender for Endpoint"
+      "Prometheus",
+      "Grafana Dashboards",
+      "Azure Monitor",
+      "Log Analytics",
+      "SonarQube",
+      "Trivy",
+      "Defender for Endpoint"
     ]
   },
   {
-    name: "Other",
-    items: ["Linux", "PowerShell", "SQL", "Documentation & Collaboration"]
+    id: "systems",
+    name: "Systems & Scripting",
+    group: "observability",
+    description: "Day-to-day automation, server administration, and data querying.",
+    items: ["Linux", "PowerShell", "SQL", "YAML", "HCL", "Bash"]
   }
 ];

@@ -1,68 +1,233 @@
+import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
+import { caseStudies } from "../data/caseStudies";
+import { ArchitectureDiagram } from "./ArchitectureDiagram";
+import { CodeBlock } from "./CodeBlock";
+import { IconCheckCircle, IconChevronRight } from "./Icons";
 import { Section } from "./Section";
 
-const caseStudies = [
-  {
-    title: "Standardizing AKS deployments with Jenkins",
-    problem:
-      "Different teams were deploying to AKS manually with inconsistent scripts, leading to environment drift and failures.",
-    approach: [
-      "Created Jenkins pipelines with clear stages: checkout, build, test, image build, push to ACR, and deploy to AKS.",
-      "Configured environment variables and credentials centrally, avoiding secrets in code.",
-      "Used namespaces and labels in AKS to separate dev, stage, and prod workloads."
-    ],
-    result:
-      "Predictable AKS deployments across environments and easier rollback/debugging during incidents."
-  },
-  {
-    title: "Aligning Infrastructure and Application releases",
-    problem:
-      "Infrastructure changes were handled separately from application releases, causing mismatch between what was deployed and what infra existed.",
-    approach: [
-      "Built Terraform modules and workspaces for reusable Azure networking (VNets, NSGs, Application Gateway, Load Balancers).",
-      "Integrated Terraform plan/apply stages into Azure DevOps pipelines alongside application deployment.",
-      "Added manual approvals and quality gates (SonarQube, tests) before promoting to production."
-    ],
-    result:
-      "Faster provisioning, fewer manual infra changes, and consistent environments across the release pipeline."
-  }
+type ViewMode = "overview" | "architecture" | "config";
+
+const viewModes: { id: ViewMode; label: string }[] = [
+  { id: "overview", label: "Overview" },
+  { id: "architecture", label: "Architecture Diagram" },
+  { id: "config", label: "Sample Config" }
 ];
 
 export const CaseStudies = () => {
+  const [selectedId, setSelectedId] = useState(caseStudies[0].id);
+  const [viewMode, setViewMode] = useState<ViewMode>("overview");
+
+  const active =
+    caseStudies.find((cs) => cs.id === selectedId) ?? caseStudies[0];
+
   return (
     <Section
       id="case-studies"
-      title="DevOps Case Studies"
+      index="04"
       eyebrow="How I solve problems"
+      title="DevOps case studies"
+      description="Explore the problem, approach, visual system architecture, and representative configuration for each engineering initiative."
     >
-      <div className="grid gap-5 md:grid-cols-2">
-        {caseStudies.map((cs) => (
-          <article
-            key={cs.title}
-            className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 flex flex-col gap-3"
-          >
-            <h3 className="text-sm font-semibold text-slate-100">
-              {cs.title}
-            </h3>
-            <div className="space-y-1.5 text-xs text-slate-300">
-              <p>
-                <span className="font-semibold text-slate-200">Problem:</span>{" "}
-                {cs.problem}
-              </p>
-              <div>
-                <p className="font-semibold text-slate-200">Approach:</p>
-                <ul className="mt-1 space-y-1">
-                  {cs.approach.map((step) => (
-                    <li key={step}>• {step}</li>
-                  ))}
-                </ul>
+      {/* Selector tabs */}
+      <div
+        className="grid gap-3 md:grid-cols-2"
+        role="tablist"
+        aria-label="Choose a case study"
+      >
+        {caseStudies.map((cs) => {
+          const isSelected = cs.id === selectedId;
+          return (
+            <button
+              key={cs.id}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              onClick={() => {
+                setSelectedId(cs.id);
+                setViewMode("overview");
+              }}
+              className={`group rounded-2xl border p-5 text-left transition-all ${
+                isSelected
+                  ? "border-sky-500/50 bg-surface-elevated shadow-card-hover"
+                  : "border-slate-800/80 bg-surface/60 hover:border-slate-700 hover:bg-surface"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-xs text-sky-400">
+                  Case Study {cs.number}
+                </span>
+                <span className="rounded-md border border-slate-700/80 bg-slate-900/80 px-2 py-0.5 font-mono text-xs text-slate-300">
+                  {cs.tag}
+                </span>
               </div>
-              <p>
-                <span className="font-semibold text-slate-200">Result:</span>{" "}
-                {cs.result}
+              <h3 className="mt-2 font-display text-base font-bold text-slate-50 sm:text-lg">
+                {cs.title}
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
+                {cs.summary}
               </p>
-            </div>
-          </article>
-        ))}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Workbench */}
+      <div className="card-surface overflow-hidden">
+        <div className="flex flex-col gap-4 border-b border-slate-800/80 bg-slate-900/50 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+          <div>
+            <p className="font-mono text-xs text-emerald-400">
+              {active.tag} · Study {active.number}
+            </p>
+            <h3 className="mt-0.5 font-display text-xl font-bold text-slate-50">
+              {active.title}
+            </h3>
+          </div>
+
+          <div
+            className="flex w-fit items-center gap-1 rounded-xl border border-slate-800 bg-[#060a14] p-1"
+            role="tablist"
+            aria-label="Case study view mode"
+          >
+            {viewModes.map((mode) => {
+              const activeMode = viewMode === mode.id;
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeMode}
+                  onClick={() => setViewMode(mode.id)}
+                  className={`relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                    activeMode
+                      ? "text-slate-50"
+                      : "text-slate-400 hover:text-slate-200"
+                  }`}
+                >
+                  {activeMode && (
+                    <motion.span
+                      layoutId="cs-mode-pill"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-lg border border-sky-500/35 bg-sky-500/15"
+                    />
+                  )}
+                  <span className="relative z-10">{mode.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="p-5 sm:p-7">
+          <AnimatePresence mode="wait">
+            {viewMode === "overview" && (
+              <motion.div
+                key={`${active.id}-overview`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="space-y-6"
+              >
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {active.outcomes.map((item) => (
+                    <div
+                      key={item.label}
+                      className="rounded-xl border border-slate-800/80 bg-[#060a14] px-4 py-3"
+                    >
+                      <p className="font-mono text-xs text-slate-400">
+                        {item.label}
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-emerald-300">
+                        {item.value}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid gap-6 lg:grid-cols-2">
+                  <div className="space-y-4">
+                    <div className="rounded-xl border border-slate-800/80 bg-[#060a14] p-5">
+                      <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-amber-300">
+                        Problem
+                      </h4>
+                      <p className="mt-2 text-sm leading-relaxed text-slate-200">
+                        {active.problem}
+                      </p>
+                    </div>
+
+                    <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-5">
+                      <h4 className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-emerald-300">
+                        <IconCheckCircle className="h-3.5 w-3.5" />
+                        Result
+                      </h4>
+                      <p className="mt-2 text-sm leading-relaxed text-slate-200">
+                        {active.result}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-800/80 bg-[#060a14] p-5">
+                    <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-sky-300">
+                      Engineering Approach
+                    </h4>
+                    <ul className="mt-3 space-y-3">
+                      {active.approach.map((step) => (
+                        <li
+                          key={step}
+                          className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-200"
+                        >
+                          <IconChevronRight className="mt-1 h-4 w-4 shrink-0 text-sky-400" />
+                          <span>{step}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+            {viewMode === "architecture" && (
+              <motion.div
+                key={`${active.id}-arch`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="space-y-3"
+              >
+                <p className="text-sm text-slate-300">
+                  Reference architecture illustrating the end-to-end delivery
+                  flow and trust boundaries. Scroll horizontally on narrow
+                  screens to inspect every stage.
+                </p>
+                <ArchitectureDiagram id={active.id} />
+              </motion.div>
+            )}
+
+            {viewMode === "config" && (
+              <motion.div
+                key={`${active.id}-config`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="space-y-3"
+              >
+                <p className="text-sm text-slate-300">
+                  Sanitized example reflecting the pipeline and configuration
+                  patterns used in this implementation.
+                </p>
+                <CodeBlock
+                  filename={active.snippet.filename}
+                  language={active.snippet.language}
+                  code={active.snippet.code}
+                  label={active.snippet.label}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
     </Section>
   );
