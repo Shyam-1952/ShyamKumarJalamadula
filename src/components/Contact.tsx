@@ -56,7 +56,7 @@ export const Contact = () => {
 
           <div className="flex flex-wrap gap-3 pt-2">
             <a
-              href={`mailto:${profile.email}?subject=Opportunity%20for%20DevOps%20%26%20Azure%20Engineer`}
+              href={`mailto:${profile.email}?subject=Opportunity%20for%20Executive%20-%20Software%20Support`}
               className="inline-flex items-center gap-2 rounded-xl bg-sky-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-sky-300"
             >
               <IconMail className="h-4 w-4" />

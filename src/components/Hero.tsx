@@ -123,7 +123,7 @@ export const Hero = () => {
             <div className="flex min-w-0 items-center gap-2">
               <IconTerminal className="h-4 w-4 shrink-0 text-sky-400" />
               <span className="truncate font-mono text-xs font-medium text-slate-200">
-                shyam@smartbeings
+                shyam@image-infosystems
               </span>
             </div>
             <div
@@ -275,7 +275,7 @@ export const Hero = () => {
                   </p>
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {[
-                      { k: "Role", v: "Software Engineer" },
+                      { k: "Role", v: "Executive - Software Support" },
                       { k: "Cloud", v: "Microsoft Azure" },
                       { k: "CI/CD", v: "Azure DevOps · Jenkins" },
                       { k: "Containers", v: "Docker · AKS · Helm" },

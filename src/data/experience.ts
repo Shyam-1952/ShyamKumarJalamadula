@@ -13,11 +13,11 @@ export type ExperienceItem = {
 
 export const experiences: ExperienceItem[] = [
   {
-    role: "Software Engineer",
+    role: "Executive - Software Support",
     focus: "DevOps & Azure Engineering",
-    company: "SmartBeings Software Innovations",
-    location: "Bengaluru, India",
-    period: "Nov 2023 – Present",
+    company: "Image InfoSystems Private Limited",
+    location: "XXIII/88, Menancherry, Angamaly Kochi – 683572, Kerala",
+    period: "March 2026 - Present",
     type: "Full-time",
     summary:
       "Owning CI/CD automation, Terraform-based Azure provisioning, AKS deployments, security gates, and observability across microservice workloads.",

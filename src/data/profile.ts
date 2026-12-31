@@ -13,14 +13,14 @@ export type Metric = {
 export const profile = {
   name: "Shyam Kumar Jalamadula",
   shortName: "SHYAM",
-  title: "DevOps & Azure Engineer",
-  location: "Bengaluru, India",
-  availability: "Open to DevOps, Cloud & Platform roles",
+  title: "Executive - Software Support",
+  location: "Angamaly, Kerala",
+  availability: "Immediate Joiner",
   email: "j.shyam9999@gmail.com",
   phone: "+91 84640 39260",
   githubUrl: "https://github.com/Shyam-1952",
   githubLabel: "github.com/Shyam-1952",
-  workModes: "Onsite · Hybrid · Remote",
+  workModes: "Any",
   summary:
     "DevOps & Azure Engineer with 2+ years of hands-on experience designing CI/CD pipelines, automating Azure infrastructure with Terraform, and shipping containerized workloads on AKS with integrated security and observability."
 };
