@@ -23,19 +23,32 @@ export const projects: Project[] = [
   {
     id: "image-infosystems",
     name: "Image InfoSystems",
-    subtitle: "Jenkins CI/CD to AKS",
+    subtitle: "CI/CD, Terraform IaC & AKS Platform",
     role: "Executive - Software Support",
     featured: true,
     description:
-      "End-to-end Jenkins multistage pipelines for Angular (frontend) and Python (backend) services—building Docker images, publishing securely to Azure Container Registry, and promoting workloads across isolated AKS namespaces.",
-    tech: ["Jenkins", "Docker", "ACR", "AKS", "GitHub", "Kubernetes"],
-    highlights: [
-      "Implemented multistage Jenkins pipelines with checkout, build, test, image push, and AKS deploy stages.",
-      "Centralized Jenkins credentials for secure, secret-free image pushes to Azure Container Registry.",
-      "Isolated dev, stage, and prod workloads with dedicated AKS namespaces and consistent labeling."
+      "End-to-end Jenkins multistage and Azure DevOps YAML pipelines paired with modular Terraform—provisioning Azure networking, building Docker images for Angular and Python services, pushing securely to ACR, and deploying across isolated AKS namespaces with Helm and SonarQube gates.",
+    tech: [
+      "Jenkins",
+      "Azure DevOps",
+      "Terraform",
+      "Docker",
+      "ACR",
+      "AKS",
+      "Helm",
+      "Kubernetes",
+      "Azure Networking",
+      "SonarQube",
+      "GitHub"
     ],
-    flow: ["GitHub", "Jenkins", "Docker Build", "ACR Push", "AKS Deploy"],
-    snippetLabel: "Illustrative Jenkinsfile pattern",
+    highlights: [
+      "Implemented multistage Jenkins and Azure DevOps YAML pipelines with checkout, build, test, image push, and AKS deploy stages.",
+      "Created reusable Terraform modules and workspaces for VNets, NSGs, Application Gateway, and Load Balancers.",
+      "Centralized pipeline credentials for secret-free image pushes to Azure Container Registry and integrated SonarQube quality gates with manual approvals.",
+      "Isolated dev, stage, and prod workloads in AKS using dedicated namespaces, Helm releases, and consistent labeling."
+    ],
+    flow: ["Git / Repos", "CI & SonarQube", "TF Plan/Apply", "ACR Push", "Helm / AKS"],
+    snippetLabel: "Illustrative Jenkinsfile & AKS pipeline pattern",
     snippet: {
       filename: "Jenkinsfile",
       language: "groovy",
@@ -67,6 +80,43 @@ export const projects: Project[] = [
     }
   }
 }`
+    }
+  },
+  {
+    id: "personal-portfolio",
+    name: "Personal Portfolio",
+    subtitle: "React, TypeScript & GitHub Pages CI/CD",
+    role: "Creator & Maintainer",
+    featured: true,
+    description:
+      "Responsive developer portfolio built with React, TypeScript, Tailwind CSS, Vite, and Framer Motion—automatically typechecked, built, and deployed to GitHub Pages via GitHub Actions on every push to main.",
+    tech: ["React", "TypeScript", "Tailwind CSS", "Vite", "Framer Motion", "GitHub Actions"],
+    highlights: [
+      "Automated CI/CD workflow runs npm ci, strict TypeScript checking, Vite build, and GitHub Pages deployment on every push to main.",
+      "Interactive DevOps case studies with custom SVG architecture diagrams, vertical mobile views, and copyable config snippets.",
+      "Accessible responsive layout with WAI-ARIA tab semantics, reduced-motion support, and WCAG AA contrast."
+    ],
+    flow: ["Git Push", "CI Install", "tsc + build", "Pages Upload", "Live"],
+    repoUrl: "https://github.com/Shyam-1952",
+    snippetLabel: "Actual repository workflow (.github/workflows/static.yml)",
+    snippet: {
+      filename: "static.yml",
+      language: "yaml",
+      code: `on:
+  push:
+    branches: ["main"]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '18' }
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: './dist' }
+      - uses: actions/deploy-pages@v4`
     }
   }
 ];
