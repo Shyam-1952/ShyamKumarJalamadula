@@ -9,6 +9,7 @@ import {
   IconGitHub,
   IconX
 } from "./Icons";
+import { staggerContainer, staggerItem } from "./MotionPrimitives";
 import { Section } from "./Section";
 
 const PipelineFlow = ({ steps }: { steps: string[] }) => (
@@ -45,12 +46,19 @@ export const Projects = () => {
       description="Selected CI/CD, Infrastructure as Code, and cloud platform work—including inspectable pipeline and module patterns."
     >
       {/* Symmetrical 1 + 2 bento grid (no orphan card!) */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: "some" }}
+        className="grid gap-6 lg:grid-cols-2"
+      >
         {projects.map((project) => {
           const isSnippetOpen = openSnippetId === project.id;
           return (
-            <article
+            <motion.article
               key={project.id}
+              variants={staggerItem}
               className={`card-surface-interactive flex flex-col gap-6 p-6 sm:p-7 ${
                 project.featured ? "lg:col-span-2" : ""
               }`}
@@ -183,10 +191,10 @@ export const Projects = () => {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </article>
+            </motion.article>
           );
         })}
-      </div>
+      </motion.div>
     </Section>
   );
 };

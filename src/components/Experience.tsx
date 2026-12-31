@@ -1,5 +1,11 @@
+import { motion } from "framer-motion";
 import { experiences, focusAreas } from "../data/experience";
 import { IconBriefcase, IconChevronRight, IconMapPin } from "./Icons";
+import {
+  AnimatedStat,
+  staggerContainer,
+  staggerItem
+} from "./MotionPrimitives";
 import { Section } from "./Section";
 
 export const Experience = () => {
@@ -52,27 +58,34 @@ export const Experience = () => {
               {exp.impacts.map((impact) => (
                 <div
                   key={impact.label}
-                  className="rounded-xl border border-slate-800/90 bg-[#060a14] px-4 py-3"
+                  className="rounded-xl border border-slate-800/90 bg-[#060a14] px-4 py-3 transition-colors duration-300 hover:border-emerald-500/30"
                 >
                   <p className="font-display text-xl font-bold text-emerald-300">
-                    {impact.metric}
+                    <AnimatedStat value={impact.metric} />
                   </p>
                   <p className="text-xs text-slate-400">{impact.label}</p>
                 </div>
               ))}
             </div>
 
-            <ul className="space-y-3">
+            <motion.ul
+              variants={staggerContainer}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: "some" }}
+              className="space-y-3"
+            >
               {exp.highlights.map((item) => (
-                <li
+                <motion.li
                   key={item}
+                  variants={staggerItem}
                   className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-200"
                 >
                   <IconChevronRight className="mt-1 h-4 w-4 shrink-0 text-sky-400" />
                   <span>{item}</span>
-                </li>
+                </motion.li>
               ))}
-            </ul>
+            </motion.ul>
 
             <div className="flex flex-wrap gap-2 border-t border-slate-800/80 pt-5">
               {exp.stack.map((tech) => (
@@ -97,11 +110,18 @@ export const Experience = () => {
               How I approach platform work
             </h3>
           </div>
-          <div className="space-y-4">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: "some" }}
+            className="space-y-4"
+          >
             {focusAreas.map((area, idx) => (
-              <div
+              <motion.div
                 key={area.title}
-                className="rounded-xl border border-slate-800/80 bg-[#060a14] p-4"
+                variants={staggerItem}
+                className="rounded-xl border border-slate-800/80 bg-[#060a14] p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-sky-500/30"
               >
                 <div className="flex items-baseline gap-2.5">
                   <span className="font-mono text-xs text-sky-400">
@@ -114,9 +134,9 @@ export const Experience = () => {
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
                   {area.description}
                 </p>
-              </div>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </aside>
       </div>
     </Section>

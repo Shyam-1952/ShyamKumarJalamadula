@@ -177,18 +177,16 @@ export const ArchitectureDiagram = ({ id }: DiagramProps) => {
               </marker>
             </defs>
 
-            <line x1="136" y1="68" x2="178" y2="68" stroke="#38BDF8" strokeWidth="1.5" markerEnd="url(#arrow-sky)" />
-            <line x1="316" y1="68" x2="358" y2="68" stroke="#38BDF8" strokeWidth="1.5" markerEnd="url(#arrow-sky)" />
-            <line x1="496" y1="68" x2="538" y2="68" stroke="#38BDF8" strokeWidth="1.5" markerEnd="url(#arrow-sky)" />
-            <line x1="666" y1="68" x2="690" y2="68" stroke="#34D399" strokeWidth="1.5" />
-            <line x1="690" y1="68" x2="690" y2="122" stroke="#34D399" strokeWidth="1.5" />
-            <line x1="690" y1="122" x2="660" y2="122" stroke="#34D399" strokeWidth="1.5" markerEnd="url(#arrow-emerald)" />
+            <line x1="136" y1="68" x2="178" y2="68" stroke="#38BDF8" strokeWidth="1.75" className="animate-flow-dash" markerEnd="url(#arrow-sky)" />
+            <line x1="316" y1="68" x2="358" y2="68" stroke="#38BDF8" strokeWidth="1.75" className="animate-flow-dash" markerEnd="url(#arrow-sky)" />
+            <line x1="496" y1="68" x2="538" y2="68" stroke="#38BDF8" strokeWidth="1.75" className="animate-flow-dash" markerEnd="url(#arrow-sky)" />
+            <path d="M 666 68 L 690 68 L 690 122 L 660 122" fill="none" stroke="#34D399" strokeWidth="1.75" className="animate-flow-dash" markerEnd="url(#arrow-emerald)" />
 
             <path
               d="M 410 176 L 300 176"
               stroke="#34D399"
-              strokeWidth="1.4"
-              strokeDasharray="4 4"
+              strokeWidth="1.5"
+              className="animate-flow-dash-slow"
               markerEnd="url(#arrow-emerald)"
             />
             <line x1="427" y1="100" x2="427" y2="132" stroke="#475569" strokeWidth="1.2" strokeDasharray="3 3" />
@@ -313,12 +311,12 @@ export const ArchitectureDiagram = ({ id }: DiagramProps) => {
             </marker>
           </defs>
 
-          <line x1="158" y1="68" x2="196" y2="68" stroke="#38BDF8" strokeWidth="1.5" markerEnd="url(#arrow-tf-sky)" />
-          <line x1="358" y1="68" x2="396" y2="68" stroke="#38BDF8" strokeWidth="1.5" markerEnd="url(#arrow-tf-sky)" />
-          <line x1="560" y1="68" x2="598" y2="68" stroke="#34D399" strokeWidth="1.5" markerEnd="url(#arrow-tf-em)" />
+          <line x1="158" y1="68" x2="196" y2="68" stroke="#38BDF8" strokeWidth="1.75" className="animate-flow-dash" markerEnd="url(#arrow-tf-sky)" />
+          <line x1="358" y1="68" x2="396" y2="68" stroke="#38BDF8" strokeWidth="1.75" className="animate-flow-dash" markerEnd="url(#arrow-tf-sky)" />
+          <line x1="560" y1="68" x2="598" y2="68" stroke="#34D399" strokeWidth="1.75" className="animate-flow-dash" markerEnd="url(#arrow-tf-em)" />
 
-          <path d="M 695 100 L 695 124 L 220 124 L 220 144" stroke="#38BDF8" strokeWidth="1.4" fill="none" markerEnd="url(#arrow-tf-sky)" />
-          <path d="M 695 100 L 695 124 L 590 124 L 590 144" stroke="#34D399" strokeWidth="1.4" fill="none" markerEnd="url(#arrow-tf-em)" />
+          <path d="M 695 100 L 695 124 L 220 124 L 220 144" stroke="#38BDF8" strokeWidth="1.6" fill="none" className="animate-flow-dash-slow" markerEnd="url(#arrow-tf-sky)" />
+          <path d="M 695 100 L 695 124 L 590 124 L 590 144" stroke="#34D399" strokeWidth="1.6" fill="none" className="animate-flow-dash-slow" markerEnd="url(#arrow-tf-em)" />
 
           <NodeBox x={16} y={36} w={142} h={64} title="Azure DevOps" sub="YAML trigger" />
           <NodeBox x={200} y={36} w={158} h={64} title="Terraform Plan" sub="modules + workspaces" accent="sky" />

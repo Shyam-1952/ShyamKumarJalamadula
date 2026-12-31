@@ -41,7 +41,7 @@
   }
 
   .card-surface-interactive {
-    @apply rounded-2xl border border-slate-800/80 bg-surface/85 shadow-card backdrop-blur-sm transition-all duration-300 hover:border-sky-500/35 hover:bg-surface-elevated/90 hover:shadow-card-hover;
+    @apply rounded-2xl border border-slate-800/80 bg-surface/85 shadow-card backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-sky-500/35 hover:bg-surface-elevated/90 hover:shadow-card-hover;
   }
 }
 
@@ -64,6 +64,44 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+}
+
+/* Professional restrained motion (disabled under prefers-reduced-motion) */
+@keyframes flow-dash {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes slow-breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-flow-dash {
+    stroke-dasharray: 6 6;
+    animation: flow-dash 1.35s linear infinite;
+  }
+
+  .animate-flow-dash-slow {
+    stroke-dasharray: 5 5;
+    animation: flow-dash 1.8s linear infinite;
+  }
+
+  .animate-slow-breathe {
+    animation: slow-breathe 14s ease-in-out infinite;
   }
 }
 

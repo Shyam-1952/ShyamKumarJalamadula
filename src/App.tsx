@@ -26,7 +26,7 @@ function App() {
           className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[760px] overflow-hidden"
         >
           <div className="bg-grid-blueprint mask-radial-fade absolute inset-0 opacity-80" />
-          <div className="absolute left-1/2 top-[-220px] h-[520px] w-[960px] -translate-x-1/2 rounded-full bg-sky-500/[0.09] blur-[120px]" />
+          <div className="animate-slow-breathe absolute left-1/2 top-[-220px] h-[520px] w-[960px] -translate-x-1/2 rounded-full bg-sky-500/[0.09] blur-[120px]" />
         </div>
 
         <Navbar />

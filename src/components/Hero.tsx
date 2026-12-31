@@ -9,6 +9,12 @@ import {
   IconMapPin,
   IconTerminal
 } from "./Icons";
+import {
+  AnimatedStat,
+  EASE_OUT,
+  staggerContainer,
+  staggerItem
+} from "./MotionPrimitives";
 
 type TerminalTab = "pipeline" | "terraform" | "cluster";
 
@@ -42,7 +48,7 @@ export const Hero = () => {
         <motion.div
           initial={{ y: 12 }}
           animate={{ y: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.5, ease: EASE_OUT }}
           className="space-y-6"
         >
           <div className="flex flex-wrap items-center gap-3">
@@ -180,12 +186,29 @@ export const Hero = () => {
                     $ delivery-workflow --profile azure-aks
                   </p>
                   {pipelineStages.map((stage, i) => (
-                    <div
+                    <motion.div
                       key={stage.name}
-                      className="flex flex-col gap-1 rounded-xl border border-slate-800/80 bg-[#060a14] px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                      initial={{ opacity: 0, x: -8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{
+                        duration: 0.25,
+                        delay: i * 0.055,
+                        ease: EASE_OUT
+                      }}
+                      className="flex flex-col gap-1 rounded-xl border border-slate-800/80 bg-[#060a14] px-3.5 py-2.5 transition-colors hover:border-slate-700 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <IconCheckCircle className="h-4 w-4 shrink-0 text-emerald-400" />
+                        {i === pipelineStages.length - 1 ? (
+                          <span
+                            className="relative flex h-4 w-4 shrink-0 items-center justify-center"
+                            aria-hidden="true"
+                          >
+                            <span className="absolute h-2.5 w-2.5 rounded-full bg-emerald-400/50 motion-safe:animate-ping" />
+                            <span className="relative h-2 w-2 rounded-full bg-emerald-400" />
+                          </span>
+                        ) : (
+                          <IconCheckCircle className="h-4 w-4 shrink-0 text-emerald-400" />
+                        )}
                         <span className="font-mono text-xs text-slate-400">
                           0{i + 1}
                         </span>
@@ -196,7 +219,7 @@ export const Hero = () => {
                       <span className="pl-6 font-mono text-xs text-slate-300 sm:shrink-0 sm:pl-0">
                         {stage.tool}
                       </span>
-                    </div>
+                    </motion.div>
                   ))}
                 </motion.div>
               )}
@@ -286,24 +309,32 @@ export const Hero = () => {
       </div>
 
       {/* Metrics Strip */}
-      <div className="mt-12 grid gap-4 sm:grid-cols-3 lg:mt-16">
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: "some" }}
+        className="mt-12 grid gap-4 sm:grid-cols-3 lg:mt-16"
+      >
         {heroMetrics.map((metric) => (
-          <div
+          <motion.div
             key={metric.label}
-            className="card-surface flex flex-col gap-1 p-5 sm:p-6"
+            variants={staggerItem}
+            className="card-surface-interactive flex flex-col gap-1 p-5 sm:p-6"
           >
-            <span className="font-display text-3xl font-bold tracking-tight text-slate-50">
-              {metric.value}
-            </span>
+            <AnimatedStat
+              value={metric.value}
+              className="font-display text-3xl font-bold tracking-tight text-slate-50"
+            />
             <span className="text-sm font-semibold text-sky-300">
               {metric.label}
             </span>
             <span className="text-xs leading-relaxed text-slate-400">
               {metric.detail}
             </span>
-          </div>
+          </motion.div>
         ))}
-      </div>
+      </motion.div>
     </section>
   );
 };

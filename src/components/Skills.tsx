@@ -100,10 +100,10 @@ export const Skills = () => {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.24 }}
-              className="card-surface-interactive flex flex-col gap-5 p-6"
+              className="card-surface-interactive group flex flex-col gap-5 p-6"
             >
               <div className="space-y-2.5">
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/90">
+                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/90 transition-transform duration-300 group-hover:scale-105 group-hover:border-sky-500/40">
                   {domainIcons[category.id]}
                 </div>
                 <h3 className="font-display text-lg font-semibold text-slate-50">
