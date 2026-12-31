@@ -32,7 +32,7 @@ export const CaseStudies = () => {
   return (
     <Section
       id="case-studies"
-      index="04"
+      index="03"
       eyebrow="How I solve problems"
       title="DevOps case studies"
       description="Explore the problem, approach, visual system architecture, and representative configuration for each engineering initiative."

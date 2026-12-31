@@ -17,7 +17,7 @@ export const Contact = () => {
   return (
     <Section
       id="contact"
-      index="05"
+      index="04"
       eyebrow="Let's work together"
       title="Let's connect for opportunities"
       description="Open to software support, DevOps, cloud, and platform engineering roles—ready to join immediately."
