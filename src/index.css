@@ -41,7 +41,7 @@
   }
 
   .card-surface-interactive {
-    @apply rounded-2xl border border-slate-800/80 bg-surface/85 shadow-card backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-sky-500/35 hover:bg-surface-elevated/90 hover:shadow-card-hover;
+    @apply rounded-2xl border border-slate-800/80 bg-surface/85 shadow-card backdrop-blur-sm transition-[border-color,background-color,box-shadow] duration-300 ease-out hover:border-sky-500/35 hover:bg-surface-elevated/90 hover:shadow-card-hover;
   }
 }
 

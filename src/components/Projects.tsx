@@ -45,13 +45,13 @@ export const Projects = () => {
       title="Featured projects & delivery systems"
       description="Selected CI/CD, Infrastructure as Code, and cloud platform work—including inspectable pipeline and module patterns."
     >
-      {/* Symmetrical 1 + 2 bento grid (no orphan card!) */}
+      {/* Symmetrical 1 + 2 bento grid (items-start prevents stretching sibling card when snippet opens) */}
       <motion.div
         variants={staggerContainer}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: "some" }}
-        className="grid gap-6 lg:grid-cols-2"
+        className="grid items-start gap-6 lg:grid-cols-2"
       >
         {projects.map((project) => {
           const isSnippetOpen = openSnippetId === project.id;
@@ -179,15 +179,20 @@ export const Projects = () => {
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.25, ease: "easeOut" }}
+                    transition={{
+                      height: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+                      opacity: { duration: 0.22, ease: "easeOut" }
+                    }}
                     className="overflow-hidden"
                   >
-                    <CodeBlock
-                      filename={project.snippet.filename}
-                      language={project.snippet.language}
-                      code={project.snippet.code}
-                      label={project.snippetLabel}
-                    />
+                    <div className="pt-1">
+                      <CodeBlock
+                        filename={project.snippet.filename}
+                        language={project.snippet.language}
+                        code={project.snippet.code}
+                        label={project.snippetLabel}
+                      />
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>

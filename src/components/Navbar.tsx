@@ -8,6 +8,14 @@ export const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const scrollLockRef = useRef<number>(0);
+
+  const handleNavClick = (id: string) => {
+    setActiveId(id);
+    setMobileOpen(false);
+    // Lock scroll-spy briefly so smooth scrolling glides the active pill cleanly.
+    scrollLockRef.current = Date.now() + 850;
+  };
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -19,6 +27,7 @@ export const Navbar = () => {
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 20);
+      if (Date.now() < scrollLockRef.current) return;
       // Ensure the final section highlights cleanly when scrolled to the bottom.
       const nearBottom =
         window.innerHeight + window.scrollY >=
@@ -41,6 +50,7 @@ export const Navbar = () => {
 
     const observer = new IntersectionObserver(
       (entries) => {
+        if (Date.now() < scrollLockRef.current) return;
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
@@ -97,10 +107,7 @@ export const Navbar = () => {
       >
         <a
           href="#top"
-          onClick={() => {
-            setActiveId("");
-            setMobileOpen(false);
-          }}
+          onClick={() => handleNavClick("")}
           className="inline-flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg py-1 font-display transition hover:opacity-90"
         >
           <BrandMark className="h-9 w-9 shrink-0" />
@@ -122,6 +129,7 @@ export const Navbar = () => {
               <a
                 key={link.id}
                 href={link.href}
+                onClick={() => handleNavClick(link.id)}
                 className={`relative whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium transition-colors lg:px-3.5 ${
                   isActive
                     ? "text-slate-50"
@@ -144,6 +152,7 @@ export const Navbar = () => {
         <div className="flex shrink-0 items-center gap-2.5">
           <a
             href="#contact"
+            onClick={() => handleNavClick("contact")}
             className="hidden whitespace-nowrap rounded-full border border-sky-400/40 bg-sky-500/15 px-4 py-1.5 text-xs font-semibold text-sky-100 transition hover:bg-sky-400 hover:text-slate-950 lg:inline-flex"
           >
             Let&apos;s talk
@@ -185,7 +194,7 @@ export const Navbar = () => {
                   <a
                     key={link.id}
                     href={link.href}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={() => handleNavClick(link.id)}
                     className={`rounded-xl px-4 py-3 text-sm font-medium transition ${
                       isActive
                         ? "border border-sky-500/30 bg-sky-500/10 text-sky-200"

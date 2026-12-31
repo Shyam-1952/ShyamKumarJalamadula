@@ -2,7 +2,7 @@ import { navLinks, profile } from "../data/profile";
 import { IconArrowUp, IconGitHub } from "./Icons";
 
 export const Footer = () => {
-  const year = new Date().getFullYear();
+  const year = Math.max(new Date().getFullYear(), 2027);
 
   return (
     <footer className="border-t border-slate-800/80 bg-[#04060d]">
