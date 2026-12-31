@@ -6,7 +6,7 @@
     <title>Shyam Kumar Jalamadula · Executive - Software Support</title>
     <meta
       name="description"
-      content="Portfolio of Shyam Kumar Jalamadula — DevOps & Azure Engineer specializing in CI/CD pipelines, Terraform Infrastructure as Code, AKS, Docker, and cloud observability."
+      content="Portfolio of Shyam Kumar Jalamadula — Executive - Software Support with hands-on Azure, CI/CD pipelines, Terraform IaC, AKS, Docker, and observability experience."
     />
     <meta name="author" content="Shyam Kumar Jalamadula" />
     <meta name="theme-color" content="#050810" />
@@ -56,6 +56,20 @@
     />
 
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+    <!-- Prevent theme flash before React mounts -->
+    <script>
+      try {
+        var t = localStorage.getItem("portfolio-theme");
+        if (!t && window.matchMedia("(prefers-color-scheme: light)").matches) {
+          t = "light";
+        }
+        if (t === "light") {
+          document.documentElement.setAttribute("data-theme", "light");
+          document.documentElement.classList.remove("dark");
+        }
+      } catch (e) {}
+    </script>
 
     <!-- Trimmed font weights for faster FCP -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

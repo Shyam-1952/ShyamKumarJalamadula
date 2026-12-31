@@ -1,5 +1,7 @@
 import { MotionConfig } from "framer-motion";
+import { useEffect, useState } from "react";
 import { CaseStudies } from "./components/CaseStudies";
+import { CommandPalette } from "./components/CommandPalette";
 import { Contact } from "./components/Contact";
 import { Experience } from "./components/Experience";
 import { Footer } from "./components/Footer";
@@ -7,8 +9,31 @@ import { Hero } from "./components/Hero";
 import { Navbar } from "./components/Navbar";
 import { Projects } from "./components/Projects";
 import { Skills } from "./components/Skills";
+import { useTheme } from "./utils/useTheme";
 
 function App() {
+  const { theme, toggleTheme } = useTheme();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [navOverride, setNavOverride] = useState<{
+    id: string;
+    nonce: number;
+  } | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const handlePaletteNavigate = (id: string) => {
+    setNavOverride({ id, nonce: Date.now() });
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative isolate min-h-screen bg-canvas text-slate-100">
@@ -29,18 +54,39 @@ function App() {
           <div className="animate-slow-breathe absolute left-1/2 top-[-220px] h-[520px] w-[960px] -translate-x-1/2 rounded-full bg-sky-500/[0.09] blur-[120px]" />
         </div>
 
-        <Navbar />
+        <Navbar
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onOpenPalette={() => setPaletteOpen(true)}
+          activeOverride={navOverride}
+        />
 
-        <main
-          id="main-content"
-          className="relative z-10 mx-auto max-w-6xl px-4 pt-20 sm:px-6 lg:px-8"
-        >
-          <Hero />
-          <div className="divide-y divide-slate-800/70">
+        <main id="main-content" className="relative z-10 pt-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <Hero />
+          </div>
+
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <Skills />
-            <Experience />
+          </div>
+
+          <div className="section-band-alt">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+              <Experience />
+            </div>
+          </div>
+
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <Projects />
-            <CaseStudies />
+          </div>
+
+          <div className="section-band-alt">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+              <CaseStudies />
+            </div>
+          </div>
+
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <Contact />
           </div>
         </main>
@@ -48,6 +94,14 @@ function App() {
         <div className="relative z-10">
           <Footer />
         </div>
+
+        <CommandPalette
+          open={paletteOpen}
+          onClose={() => setPaletteOpen(false)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onNavigate={handlePaletteNavigate}
+        />
       </div>
     </MotionConfig>
   );

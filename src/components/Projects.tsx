@@ -11,6 +11,8 @@ import {
 } from "./Icons";
 import { staggerContainer, staggerItem } from "./MotionPrimitives";
 import { Section } from "./Section";
+import { SpotlightCard } from "./SpotlightCard";
+import { TechIcon } from "./TechIcon";
 
 const PipelineFlow = ({ steps }: { steps: string[] }) => (
   <div className="flex flex-wrap items-center gap-1.5" aria-label="Pipeline flow">
@@ -59,10 +61,9 @@ export const Projects = () => {
             <motion.article
               key={project.id}
               variants={staggerItem}
-              className={`card-surface-interactive flex flex-col gap-6 p-6 sm:p-7 ${
-                project.featured ? "lg:col-span-2" : ""
-              }`}
+              className={project.featured ? "lg:col-span-2" : ""}
             >
+              <SpotlightCard className="card-surface-interactive flex flex-col gap-6 p-6 sm:p-7">
               <div
                 className={
                   project.featured
@@ -138,9 +139,10 @@ export const Projects = () => {
                       {project.tech.map((t) => (
                         <span
                           key={t}
-                          className="rounded-lg border border-slate-700/70 bg-slate-900/80 px-2.5 py-1 font-mono text-xs text-slate-200"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/70 bg-slate-900/80 px-2.5 py-1 font-mono text-xs text-slate-200"
                         >
-                          {t}
+                          <TechIcon name={t} className="h-3.5 w-3.5 text-sky-400" />
+                          <span>{t}</span>
                         </span>
                       ))}
                     </div>
@@ -196,6 +198,7 @@ export const Projects = () => {
                   </motion.div>
                 )}
               </AnimatePresence>
+              </SpotlightCard>
             </motion.article>
           );
         })}

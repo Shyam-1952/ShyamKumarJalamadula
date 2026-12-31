@@ -30,8 +30,8 @@ export const Contact = () => {
       id="contact"
       index="05"
       eyebrow="Let's work together"
-      title="Open to DevOps, Cloud & Platform roles"
-      description="If you're hiring for Azure, Terraform, CI/CD, or Kubernetes platform engineering—or want to trade notes on delivery architecture—I'd love to connect."
+      title="Let's connect for opportunities"
+      description="Immediate joiner based in Angamaly, Kerala—open to software support, DevOps, cloud, and platform engineering roles across any work mode."
     >
       <div className="grid gap-6 lg:grid-cols-[1.1fr,1fr]">
         {/* Availability summary card */}
@@ -42,9 +42,12 @@ export const Contact = () => {
               {profile.availability}
             </span>
             <p className="text-base leading-relaxed text-slate-200">
-              I bring 2+ years of practical experience keeping Azure
-              environments reproducible, delivery pipelines fast, and AKS
-              workloads observable.
+              Currently working as{" "}
+              <span className="font-semibold text-slate-50">
+                {profile.title}
+              </span>{" "}
+              with hands-on experience keeping Azure environments reproducible,
+              delivery pipelines fast, and AKS workloads observable.
             </p>
             <p className="inline-flex items-center gap-2 text-sm text-slate-400">
               <IconMapPin className="h-4 w-4 text-sky-400" />

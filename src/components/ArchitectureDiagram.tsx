@@ -132,7 +132,7 @@ export const ArchitectureDiagram = ({ id }: DiagramProps) => {
     ];
 
     return (
-      <div className="rounded-xl border border-slate-800/90 bg-[#060a14] p-4 sm:p-5">
+      <div className="keep-dark rounded-xl border border-slate-800/90 bg-[#060a14] p-4 sm:p-5">
         <MobileFlow
           steps={mobileSteps}
           footerNote="↺ Telemetry & alerts stream continuously back from AKS."
@@ -266,7 +266,7 @@ export const ArchitectureDiagram = ({ id }: DiagramProps) => {
   ];
 
   return (
-    <div className="rounded-xl border border-slate-800/90 bg-[#060a14] p-4 sm:p-5">
+    <div className="keep-dark rounded-xl border border-slate-800/90 bg-[#060a14] p-4 sm:p-5">
       <MobileFlow
         steps={tfMobileSteps}
         footerNote="✓ Infra and application changes promote together behind approvals."

@@ -16,6 +16,8 @@ import {
   IconTerminal
 } from "./Icons";
 import { Section } from "./Section";
+import { SpotlightCard } from "./SpotlightCard";
+import { TechIcon } from "./TechIcon";
 
 const domainIcons: Record<SkillDomain, ReactNode> = {
   cloud: <IconCloud className="h-5 w-5 text-sky-400" />,
@@ -100,29 +102,31 @@ export const Skills = () => {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.24 }}
-              className="card-surface-interactive group flex flex-col gap-5 p-6"
             >
-              <div className="space-y-2.5">
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/90 transition-transform duration-300 group-hover:scale-105 group-hover:border-sky-500/40">
-                  {domainIcons[category.id]}
+              <SpotlightCard className="card-surface-interactive group flex h-full flex-col gap-5 p-6">
+                <div className="space-y-2.5">
+                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/90 transition-transform duration-300 group-hover:scale-105 group-hover:border-sky-500/40">
+                    {domainIcons[category.id]}
+                  </div>
+                  <h3 className="font-display text-lg font-semibold text-slate-50">
+                    {category.name}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-slate-400">
+                    {category.description}
+                  </p>
                 </div>
-                <h3 className="font-display text-lg font-semibold text-slate-50">
-                  {category.name}
-                </h3>
-                <p className="text-sm leading-relaxed text-slate-400">
-                  {category.description}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {category.items.map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-lg border border-slate-700/70 bg-slate-900/80 px-2.5 py-1 font-mono text-xs text-slate-200"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
+                <div className="flex flex-wrap gap-2">
+                  {category.items.map((item) => (
+                    <span
+                      key={item}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/70 bg-slate-900/80 px-2.5 py-1 font-mono text-xs text-slate-200 transition-colors hover:border-sky-500/40"
+                    >
+                      <TechIcon name={item} className="h-3.5 w-3.5 text-sky-400" />
+                      <span>{item}</span>
+                    </span>
+                  ))}
+                </div>
+              </SpotlightCard>
             </motion.article>
           ))}
         </AnimatePresence>

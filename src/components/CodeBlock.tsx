@@ -166,8 +166,8 @@ export const CodeBlock = ({
   const lines = code.split("\n");
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#060a14]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/90 bg-slate-900/70 px-4 py-2.5">
+    <div className="keep-dark overflow-hidden rounded-xl border border-slate-800 bg-[#060a14]">
+      <div className="keep-dark-header flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/90 bg-slate-900/70 px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="rounded bg-sky-500/15 px-1.5 py-0.5 font-mono text-xs uppercase text-sky-300">
             {language}

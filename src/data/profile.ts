@@ -22,7 +22,7 @@ export const profile = {
   githubLabel: "github.com/Shyam-1952",
   workModes: "Any",
   summary:
-    "DevOps & Azure Engineer with 2+ years of hands-on experience designing CI/CD pipelines, automating Azure infrastructure with Terraform, and shipping containerized workloads on AKS with integrated security and observability."
+    "Executive - Software Support with hands-on Azure & DevOps experience designing CI/CD pipelines, automating infrastructure with Terraform, and supporting containerized workloads on AKS with integrated security and observability."
 };
 
 export const navLinks: NavLink[] = [
