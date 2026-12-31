@@ -19,18 +19,13 @@ import {
 } from "./MotionPrimitives";
 import { SpotlightCard } from "./SpotlightCard";
 
-type TerminalTab = "pipeline" | "terraform" | "cluster";
+type TerminalTab = "pipeline" | "terraform";
 
-const TERMINAL_TAB_IDS: readonly TerminalTab[] = [
-  "pipeline",
-  "terraform",
-  "cluster"
-];
+const TERMINAL_TAB_IDS: readonly TerminalTab[] = ["pipeline", "terraform"];
 
 const terminalTabs: { id: TerminalTab; label: string }[] = [
   { id: "pipeline", label: "pipeline.log" },
-  { id: "terraform", label: "terraform" },
-  { id: "cluster", label: "aks-status" }
+  { id: "terraform", label: "terraform" }
 ];
 
 const pipelineStages = [
@@ -330,49 +325,6 @@ export const Hero = () => {
                     <p className="text-slate-300">
                       State backend:{" "}
                       <span className="text-sky-300">azurerm remote state</span>
-                    </p>
-                  </motion.div>
-                )}
-
-                {activeTab === "cluster" && (
-                  <motion.div
-                    key="cluster"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18 }}
-                    className="space-y-3"
-                  >
-                    <p className="font-mono text-xs text-slate-400">
-                      $ core-stack --snapshot
-                    </p>
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                      {[
-                        { k: "Role", v: "Executive - Software Support" },
-                        { k: "Cloud", v: "Microsoft Azure" },
-                        { k: "CI/CD", v: "Azure DevOps · Jenkins" },
-                        { k: "Containers", v: "Docker · AKS · Helm" },
-                        { k: "IaC", v: "Terraform · Ansible" },
-                        { k: "Security", v: "SonarQube · Trivy" }
-                      ].map((row) => (
-                        <div
-                          key={row.k}
-                          className="rounded-xl border border-slate-800/80 bg-[#060a14] px-3.5 py-2.5"
-                        >
-                          <p className="font-mono text-xs text-slate-400">
-                            {row.k}
-                          </p>
-                          <p className="mt-0.5 text-sm font-medium text-slate-100">
-                            {row.v}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                    <p className="font-mono text-xs text-slate-400">
-                      Observability:{" "}
-                      <span className="text-emerald-300">
-                        Prometheus · Grafana · Azure Monitor
-                      </span>
                     </p>
                   </motion.div>
                 )}

@@ -12,7 +12,6 @@ export type Metric = {
 
 export const profile = {
   name: "Shyam Kumar Jalamadula",
-  shortName: "SHYAM",
   title: "Executive - Software Support",
   location: "Angamaly, Kerala",
   availability: "Immediate Joiner",

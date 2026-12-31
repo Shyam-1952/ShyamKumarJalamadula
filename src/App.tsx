@@ -1,5 +1,5 @@
 import { MotionConfig } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { CaseStudies } from "./components/CaseStudies";
 import { CommandPalette } from "./components/CommandPalette";
 import { Contact } from "./components/Contact";
@@ -10,6 +10,18 @@ import { Navbar } from "./components/Navbar";
 import { Projects } from "./components/Projects";
 import { Skills } from "./components/Skills";
 import { useTheme } from "./utils/useTheme";
+
+const Band = ({
+  alt = false,
+  children
+}: {
+  alt?: boolean;
+  children: ReactNode;
+}) => (
+  <div className={alt ? "section-band-alt" : undefined}>
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">{children}</div>
+  </div>
+);
 
 function App() {
   const { theme, toggleTheme } = useTheme();
@@ -62,33 +74,24 @@ function App() {
         />
 
         <main id="main-content" className="relative z-10 pt-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <Band>
             <Hero />
-          </div>
-
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          </Band>
+          <Band>
             <Skills />
-          </div>
-
-          <div className="section-band-alt">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-              <Experience />
-            </div>
-          </div>
-
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          </Band>
+          <Band alt>
+            <Experience />
+          </Band>
+          <Band>
             <Projects />
-          </div>
-
-          <div className="section-band-alt">
-            <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-              <CaseStudies />
-            </div>
-          </div>
-
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          </Band>
+          <Band alt>
+            <CaseStudies />
+          </Band>
+          <Band>
             <Contact />
-          </div>
+          </Band>
         </main>
 
         <div className="relative z-10">

@@ -7,8 +7,6 @@ export type ExperienceItem = {
   type: string;
   summary: string;
   highlights: string[];
-  stack: string[];
-  impacts: { metric: string; label: string }[];
 };
 
 export const experiences: ExperienceItem[] = [
@@ -21,29 +19,12 @@ export const experiences: ExperienceItem[] = [
     type: "Full-time",
     summary:
       "Owning CI/CD automation, Terraform-based Azure provisioning, AKS deployments, security gates, and observability across microservice workloads.",
-    impacts: [
-      { metric: "~40%", label: "Release efficiency gain" },
-      { metric: "20+ hrs", label: "Manual work saved with IaC" }
-    ],
     highlights: [
       "Designed and maintained CI/CD pipelines in Azure DevOps and Jenkins to automate build, test, and deployment for microservices.",
       "Provisioned Azure environments with Terraform including VNets, NSGs, Load Balancers, Azure SQL, App Services, Storage, and AKS.",
       "Containerized applications with Docker and deployed to AKS using best practices for namespaces, ingress, and scaling.",
       "Integrated SonarQube and Trivy into pipelines to enforce code quality and container vulnerability checks before promotion.",
-      "Configured Prometheus and Grafana dashboards with alerting alongside Azure Monitor for end-to-end observability.",
-      "Improved release efficiency by ~40% and saved 20+ manual hours with reusable Terraform modules and pipeline automation."
-    ],
-    stack: [
-      "Azure",
-      "Terraform",
-      "AKS",
-      "Azure DevOps",
-      "Jenkins",
-      "Docker",
-      "SonarQube",
-      "Trivy",
-      "Prometheus",
-      "Grafana"
+      "Configured Prometheus and Grafana dashboards with alerting alongside Azure Monitor for end-to-end observability."
     ]
   }
 ];

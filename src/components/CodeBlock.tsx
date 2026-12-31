@@ -1,6 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { copyToClipboard } from "../utils/clipboard";
-import { IconCheck, IconCopy } from "./Icons";
+import { type ReactNode } from "react";
+import { CopyButton } from "./CopyButton";
 
 type CodeBlockProps = {
   filename: string;
@@ -155,14 +154,6 @@ export const CodeBlock = ({
   code,
   label
 }: CodeBlockProps) => {
-  const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
-
-  const handleCopy = async () => {
-    const ok = await copyToClipboard(code);
-    setStatus(ok ? "copied" : "error");
-    window.setTimeout(() => setStatus("idle"), 2000);
-  };
-
   const lines = code.split("\n");
 
   return (
@@ -181,27 +172,7 @@ export const CodeBlock = ({
             </span>
           )}
         </div>
-        <button
-          type="button"
-          onClick={handleCopy}
-          aria-live="polite"
-          aria-label={`Copy ${filename} snippet`}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/70 px-2.5 py-1 font-mono text-xs text-slate-200 transition hover:border-sky-500/50 hover:text-sky-200"
-        >
-          {status === "copied" ? (
-            <>
-              <IconCheck className="h-3.5 w-3.5 text-emerald-400" />
-              <span className="text-emerald-300">Copied</span>
-            </>
-          ) : status === "error" ? (
-            <span className="text-amber-300">Copy failed</span>
-          ) : (
-            <>
-              <IconCopy className="h-3.5 w-3.5" />
-              <span>Copy</span>
-            </>
-          )}
-        </button>
+        <CopyButton value={code} label={`Copy ${filename} snippet`} />
       </div>
       <div className="overflow-x-auto p-4">
         <pre className="font-mono text-xs leading-6 sm:text-[13px]">

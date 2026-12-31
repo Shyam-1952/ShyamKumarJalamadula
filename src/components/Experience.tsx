@@ -1,11 +1,7 @@
 import { motion } from "framer-motion";
 import { experiences, focusAreas } from "../data/experience";
 import { IconBriefcase, IconChevronRight, IconMapPin } from "./Icons";
-import {
-  AnimatedStat,
-  staggerContainer,
-  staggerItem
-} from "./MotionPrimitives";
+import { staggerContainer, staggerItem } from "./MotionPrimitives";
 import { Section } from "./Section";
 
 export const Experience = () => {
@@ -53,21 +49,6 @@ export const Experience = () => {
               {exp.summary}
             </p>
 
-            {/* Impact highlight pills */}
-            <div className="grid gap-3 sm:grid-cols-2">
-              {exp.impacts.map((impact) => (
-                <div
-                  key={impact.label}
-                  className="rounded-xl border border-slate-800/90 bg-[#060a14] px-4 py-3 transition-colors duration-300 hover:border-emerald-500/30"
-                >
-                  <p className="font-display text-xl font-bold text-emerald-300">
-                    <AnimatedStat value={impact.metric} />
-                  </p>
-                  <p className="text-xs text-slate-400">{impact.label}</p>
-                </div>
-              ))}
-            </div>
-
             <motion.ul
               variants={staggerContainer}
               initial="hidden"
@@ -86,17 +67,6 @@ export const Experience = () => {
                 </motion.li>
               ))}
             </motion.ul>
-
-            <div className="flex flex-wrap gap-2 border-t border-slate-800/80 pt-5">
-              {exp.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-lg border border-slate-700/70 bg-slate-900/70 px-2.5 py-1 font-mono text-xs text-slate-300"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
           </article>
         ))}
 

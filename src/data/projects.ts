@@ -36,7 +36,6 @@ export const projects: Project[] = [
       "ACR",
       "AKS",
       "Helm",
-      "Kubernetes",
       "Azure Networking",
       "SonarQube",
       "GitHub"
