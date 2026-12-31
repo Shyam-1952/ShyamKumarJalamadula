@@ -10,6 +10,7 @@ import {
   IconDownload,
   IconGitHub,
   IconMoon,
+  IconPlay,
   IconSearch,
   IconSun,
   IconX
@@ -21,6 +22,7 @@ type CommandPaletteProps = {
   theme: Theme;
   onToggleTheme: () => void;
   onNavigate: (id: string) => void;
+  onReplayIntro: () => void;
 };
 
 type CommandItem = {
@@ -29,7 +31,7 @@ type CommandItem = {
   label: string;
   hint?: string;
   keywords: string;
-  icon: "nav" | "copy" | "theme" | "print" | "github";
+  icon: "nav" | "copy" | "theme" | "print" | "github" | "replay";
   action: () => void;
 };
 
@@ -38,7 +40,8 @@ export const CommandPalette = ({
   onClose,
   theme,
   onToggleTheme,
-  onNavigate
+  onNavigate,
+  onReplayIntro
 }: CommandPaletteProps) => {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -104,6 +107,19 @@ export const CommandPalette = ({
         }
       },
       {
+        id: "action-replay-intro",
+        group: "Actions",
+        label: "Replay cinematic intro",
+        hint: "3D rings",
+        keywords: "intro animation replay ten rings opening cinematic",
+        icon: "replay",
+        action: () => {
+          onClose();
+          window.scrollTo({ top: 0, behavior: "auto" });
+          window.setTimeout(onReplayIntro, 80);
+        }
+      },
+      {
         id: "action-github",
         group: "Actions",
         label: "Open GitHub profile",
@@ -116,7 +132,7 @@ export const CommandPalette = ({
         }
       }
     ],
-    [copiedEmail, onClose, onNavigate, onToggleTheme, theme]
+    [copiedEmail, onClose, onNavigate, onReplayIntro, onToggleTheme, theme]
   );
 
   const filtered = useMemo(() => {
@@ -187,6 +203,7 @@ export const CommandPalette = ({
       );
     }
     if (item.icon === "print") return <IconDownload className="h-4 w-4" />;
+    if (item.icon === "replay") return <IconPlay className="h-4 w-4" />;
     if (item.icon === "github") return <IconGitHub className="h-4 w-4" />;
     return <IconArrowUpRight className="h-4 w-4" />;
   };

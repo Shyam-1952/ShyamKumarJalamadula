@@ -5,7 +5,7 @@ import {
   useScroll,
   useTransform
 } from "framer-motion";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { CaseStudies } from "./components/CaseStudies";
 import { CommandPalette } from "./components/CommandPalette";
 import { Contact } from "./components/Contact";
@@ -15,7 +15,22 @@ import { Hero } from "./components/Hero";
 import { SectionDivider } from "./components/MotionPrimitives";
 import { Navbar } from "./components/Navbar";
 import { Skills } from "./components/Skills";
+import { TenRingsIntro } from "./components/TenRingsIntro";
 import { useTheme } from "./utils/useTheme";
+
+const INTRO_SESSION_KEY = "portfolio-intro-seen";
+
+const shouldShowIntroOnLoad = (): boolean => {
+  if (typeof window === "undefined") return false;
+  try {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return false;
+    }
+    return window.sessionStorage.getItem(INTRO_SESSION_KEY) !== "1";
+  } catch {
+    return false;
+  }
+};
 
 const Band = ({
   alt = false,
@@ -32,6 +47,8 @@ const Band = ({
 function App() {
   const { theme, toggleTheme } = useTheme();
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [showIntro, setShowIntro] = useState<boolean>(shouldShowIntroOnLoad);
+  const [introRunKey, setIntroRunKey] = useState(0);
   const [navOverride, setNavOverride] = useState<{
     id: string;
     nonce: number;
@@ -58,8 +75,21 @@ function App() {
     setNavOverride({ id, nonce: Date.now() });
   };
 
+  const handleIntroComplete = useCallback(() => {
+    setShowIntro(false);
+  }, []);
+
+  const handleReplayIntro = useCallback(() => {
+    setIntroRunKey((prev) => prev + 1);
+    setShowIntro(true);
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
+      {showIntro && (
+        <TenRingsIntro key={introRunKey} onComplete={handleIntroComplete} />
+      )}
+
       <div className="relative isolate min-h-screen bg-canvas text-slate-100">
         {/* Accessible skip link */}
         <a
@@ -124,6 +154,7 @@ function App() {
           theme={theme}
           onToggleTheme={toggleTheme}
           onNavigate={handlePaletteNavigate}
+          onReplayIntro={handleReplayIntro}
         />
       </div>
     </MotionConfig>

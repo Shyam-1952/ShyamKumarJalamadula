@@ -250,6 +250,10 @@ html[data-theme="light"] .keep-dark {
   color: #e2e8f0;
 }
 
+html[data-theme="light"] .keep-dark .text-slate-50 {
+  color: #f8fafc;
+}
+
 html[data-theme="light"] .keep-dark .keep-dark-header {
   background-color: rgba(15, 23, 42, 0.92);
   border-color: #1e293b;
