@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { profile } from "../data/profile";
+import { copyToClipboard } from "../utils/clipboard";
 import {
   IconArrowUpRight,
   IconCheck,
@@ -12,18 +13,16 @@ import {
 } from "./Icons";
 import { Section } from "./Section";
 
+type CopyState = { field: "email" | "phone"; ok: boolean } | null;
+
 export const Contact = () => {
-  const [copiedField, setCopiedField] = useState<"email" | "phone" | null>(null);
+  const [copyState, setCopyState] = useState<CopyState>(null);
   const [phoneVisible, setPhoneVisible] = useState(false);
 
   const copyText = async (value: string, field: "email" | "phone") => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedField(field);
-      window.setTimeout(() => setCopiedField(null), 1800);
-    } catch {
-      setCopiedField(null);
-    }
+    const ok = await copyToClipboard(value);
+    setCopyState({ field, ok });
+    window.setTimeout(() => setCopyState(null), 2000);
   };
 
   return (
@@ -101,14 +100,17 @@ export const Contact = () => {
             <button
               type="button"
               onClick={() => copyText(profile.email, "email")}
+              aria-live="polite"
               aria-label="Copy email address"
               className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-200 transition hover:border-sky-500/50 hover:text-sky-200"
             >
-              {copiedField === "email" ? (
+              {copyState?.field === "email" && copyState.ok ? (
                 <>
                   <IconCheck className="h-3.5 w-3.5 text-emerald-400" />
                   <span className="text-emerald-300">Copied</span>
                 </>
+              ) : copyState?.field === "email" && !copyState.ok ? (
+                <span className="text-amber-300">Copy failed</span>
               ) : (
                 <>
                   <IconCopy className="h-3.5 w-3.5" />
@@ -144,14 +146,17 @@ export const Contact = () => {
               <button
                 type="button"
                 onClick={() => copyText(profile.phone, "phone")}
+                aria-live="polite"
                 aria-label="Copy phone number"
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-200 transition hover:border-emerald-500/50 hover:text-emerald-200"
               >
-                {copiedField === "phone" ? (
+                {copyState?.field === "phone" && copyState.ok ? (
                   <>
                     <IconCheck className="h-3.5 w-3.5 text-emerald-400" />
                     <span className="text-emerald-300">Copied</span>
                   </>
+                ) : copyState?.field === "phone" && !copyState.ok ? (
+                  <span className="text-amber-300">Copy failed</span>
                 ) : (
                   <>
                     <IconCopy className="h-3.5 w-3.5" />

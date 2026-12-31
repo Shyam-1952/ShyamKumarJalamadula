@@ -27,7 +27,8 @@ export const Experience = () => {
                     {exp.role}
                   </h3>
                   <p className="text-sm font-medium text-sky-300">
-                    {exp.company}
+                    {exp.company} ·{" "}
+                    <span className="text-slate-300">{exp.focus}</span>
                   </p>
                   <p className="inline-flex items-center gap-1.5 text-xs text-slate-400">
                     <IconMapPin className="h-3.5 w-3.5" />

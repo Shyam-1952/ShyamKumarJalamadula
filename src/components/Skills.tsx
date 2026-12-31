@@ -6,6 +6,7 @@ import {
   type SkillDomain,
   type SkillGroupKey
 } from "../data/skills";
+import { handleTabKeyDown } from "../utils/tabs";
 import {
   IconCloud,
   IconContainer,
@@ -24,6 +25,8 @@ const domainIcons: Record<SkillDomain, ReactNode> = {
   security: <IconShield className="h-5 w-5 text-emerald-400" />,
   systems: <IconTerminal className="h-5 w-5 text-sky-400" />
 };
+
+const SKILL_KEYS = skillFilters.map((f) => f.key);
 
 export const Skills = () => {
   const [filter, setFilter] = useState<SkillGroupKey>("all");
@@ -52,10 +55,16 @@ export const Skills = () => {
           return (
             <button
               key={item.key}
+              id={`skills-tab-${item.key}`}
               type="button"
               role="tab"
+              tabIndex={active ? 0 : -1}
               aria-selected={active}
+              aria-controls="skills-tabpanel"
               onClick={() => setFilter(item.key)}
+              onKeyDown={(e) =>
+                handleTabKeyDown(e, SKILL_KEYS, item.key, setFilter, "skills-tab")
+              }
               className={`relative rounded-xl border px-4 py-2 text-xs font-medium transition-colors sm:text-sm ${
                 active
                   ? "border-sky-500/40 text-sky-100"
@@ -76,7 +85,12 @@ export const Skills = () => {
       </div>
 
       {/* Responsive 3-column bento grid */}
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div
+        id="skills-tabpanel"
+        role="tabpanel"
+        aria-labelledby={`skills-tab-${filter}`}
+        className="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+      >
         <AnimatePresence mode="popLayout">
           {visibleCategories.map((category) => (
             <motion.article

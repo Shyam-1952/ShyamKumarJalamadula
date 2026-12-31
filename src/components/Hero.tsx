@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { heroMetrics, profile } from "../data/profile";
+import { handleTabKeyDown } from "../utils/tabs";
 import {
   IconArrowUpRight,
   IconCheckCircle,
@@ -11,6 +12,12 @@ import {
 
 type TerminalTab = "pipeline" | "terraform" | "cluster";
 
+const TERMINAL_TAB_IDS: readonly TerminalTab[] = [
+  "pipeline",
+  "terraform",
+  "cluster"
+];
+
 const terminalTabs: { id: TerminalTab; label: string }[] = [
   { id: "pipeline", label: "pipeline.log" },
   { id: "terraform", label: "terraform" },
@@ -18,11 +25,11 @@ const terminalTabs: { id: TerminalTab; label: string }[] = [
 ];
 
 const pipelineStages = [
-  { name: "checkout", tool: "GitHub / Azure Repos", status: "passing" },
-  { name: "quality-gate", tool: "SonarQube · Trivy", status: "passing" },
-  { name: "image-push", tool: "Docker → Azure ACR", status: "passing" },
-  { name: "deploy-aks", tool: "Helm · dev/stage/prod", status: "passing" },
-  { name: "observe", tool: "Prometheus · Grafana", status: "active" }
+  { name: "checkout", tool: "GitHub / Azure Repos" },
+  { name: "quality-gate", tool: "SonarQube · Trivy" },
+  { name: "image-push", tool: "Docker → Azure ACR" },
+  { name: "deploy-aks", tool: "Helm · dev/stage/prod" },
+  { name: "observe", tool: "Prometheus · Grafana" }
 ];
 
 export const Hero = () => {
@@ -40,14 +47,14 @@ export const Hero = () => {
         >
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 font-mono text-xs font-medium text-emerald-300">
-              <span className="relative flex h-2 w-2" aria-hidden="true">
+              <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
               </span>
               {profile.availability}
             </span>
             <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
-              <IconMapPin className="h-3.5 w-3.5 text-slate-400" />
+              <IconMapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
               {profile.location}
             </span>
           </div>
@@ -100,22 +107,22 @@ export const Hero = () => {
           </div>
         </motion.div>
 
-        {/* Right: Interactive DevOps Workspace Preview */}
+        {/* Right: Interactive DevOps Workspace Preview (mobile-wrap safe) */}
         <motion.div
           initial={{ y: 14 }}
           animate={{ y: 0 }}
           transition={{ duration: 0.55, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
           className="card-surface overflow-hidden"
         >
-          <div className="flex items-center justify-between border-b border-slate-800/90 bg-slate-900/70 px-4 py-3">
-            <div className="flex items-center gap-2">
-              <IconTerminal className="h-4 w-4 text-sky-400" />
-              <span className="font-mono text-xs font-medium text-slate-200">
+          <div className="flex flex-col gap-3 border-b border-slate-800/90 bg-slate-900/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-2">
+              <IconTerminal className="h-4 w-4 shrink-0 text-sky-400" />
+              <span className="truncate font-mono text-xs font-medium text-slate-200">
                 shyam@smartbeings
               </span>
             </div>
             <div
-              className="flex items-center gap-1"
+              className="flex flex-wrap items-center gap-1"
               role="tablist"
               aria-label="Workspace preview tabs"
             >
@@ -124,10 +131,22 @@ export const Hero = () => {
                 return (
                   <button
                     key={tab.id}
+                    id={`hero-tab-${tab.id}`}
                     type="button"
                     role="tab"
+                    tabIndex={selected ? 0 : -1}
                     aria-selected={selected}
+                    aria-controls={`hero-panel-${tab.id}`}
                     onClick={() => setActiveTab(tab.id)}
+                    onKeyDown={(e) =>
+                      handleTabKeyDown(
+                        e,
+                        TERMINAL_TAB_IDS,
+                        tab.id,
+                        setActiveTab,
+                        "hero-tab"
+                      )
+                    }
                     className={`rounded-md px-2.5 py-1 font-mono text-xs transition ${
                       selected
                         ? "bg-sky-500/15 text-sky-200 ring-1 ring-inset ring-sky-500/35"
@@ -141,7 +160,13 @@ export const Hero = () => {
             </div>
           </div>
 
-          <div className="min-h-[268px] p-5">
+          <div
+            id={`hero-panel-${activeTab}`}
+            role="tabpanel"
+            aria-labelledby={`hero-tab-${activeTab}`}
+            tabIndex={0}
+            className="min-h-[268px] p-4 sm:p-5"
+          >
             <AnimatePresence mode="wait">
               {activeTab === "pipeline" && (
                 <motion.div
@@ -158,18 +183,18 @@ export const Hero = () => {
                   {pipelineStages.map((stage, i) => (
                     <div
                       key={stage.name}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-[#060a14] px-3.5 py-2.5"
+                      className="flex flex-col gap-1 rounded-xl border border-slate-800/80 bg-[#060a14] px-3.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <IconCheckCircle className="h-4 w-4 shrink-0 text-emerald-400" />
                         <span className="font-mono text-xs text-slate-400">
                           0{i + 1}
                         </span>
-                        <span className="truncate font-mono text-xs font-medium text-slate-100">
+                        <span className="font-mono text-xs font-medium text-slate-100">
                           {stage.name}
                         </span>
                       </div>
-                      <span className="shrink-0 font-mono text-xs text-slate-300">
+                      <span className="pl-6 font-mono text-xs text-slate-300 sm:shrink-0 sm:pl-0">
                         {stage.tool}
                       </span>
                     </div>
@@ -228,7 +253,7 @@ export const Hero = () => {
                   </p>
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {[
-                      { k: "Role", v: "DevOps @ SmartBeings" },
+                      { k: "Role", v: "Software Engineer" },
                       { k: "Cloud", v: "Microsoft Azure" },
                       { k: "CI/CD", v: "Azure DevOps · Jenkins" },
                       { k: "Containers", v: "Docker · AKS · Helm" },

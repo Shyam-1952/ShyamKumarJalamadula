@@ -1,5 +1,6 @@
 export type ExperienceItem = {
   role: string;
+  focus: string;
   company: string;
   location: string;
   period: string;
@@ -12,7 +13,8 @@ export type ExperienceItem = {
 
 export const experiences: ExperienceItem[] = [
   {
-    role: "DevOps & Azure Engineer (Software Engineer)",
+    role: "Software Engineer",
+    focus: "DevOps & Azure Engineering",
     company: "SmartBeings Software Innovations",
     location: "Bengaluru, India",
     period: "Nov 2023 – Present",

@@ -1,12 +1,13 @@
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { navLinks, profile } from "../data/profile";
-import { IconMenu, IconX } from "./Icons";
+import { BrandMark, IconMenu, IconX } from "./Icons";
 
 export const Navbar = () => {
   const [activeId, setActiveId] = useState<string>("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
@@ -16,16 +17,24 @@ export const Navbar = () => {
   });
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 20);
+      // Ensure the final section highlights cleanly when scrolled to the bottom.
+      const nearBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 40;
+      if (nearBottom) {
+        setActiveId(navLinks[navLinks.length - 1].id);
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
-    const sectionIds = navLinks.map((l) => l.id);
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
+    const elements = navLinks
+      .map((l) => document.getElementById(l.id))
       .filter((el): el is HTMLElement => el !== null);
 
     if (elements.length === 0) return;
@@ -50,12 +59,23 @@ export const Navbar = () => {
   }, []);
 
   useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileOpen(false);
+      if (e.key === "Escape") {
+        setMobileOpen(false);
+        menuButtonRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen]);
 
   return (
     <header
@@ -83,12 +103,7 @@ export const Navbar = () => {
           }}
           className="inline-flex items-center gap-2.5 rounded-lg py-1 font-display text-sm font-bold tracking-tight text-slate-50 transition hover:opacity-90"
         >
-          <span
-            aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-sky-500/35 bg-sky-500/10 font-mono text-xs font-semibold text-sky-300"
-          >
-            &gt;_
-          </span>
+          <BrandMark className="h-8 w-8 shrink-0" />
           <span className="flex items-baseline gap-2">
             <span className="tracking-wide text-slate-50">
               {profile.shortName}
@@ -135,6 +150,7 @@ export const Navbar = () => {
           </a>
 
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}

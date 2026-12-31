@@ -171,3 +171,38 @@ export const IconGitHub = (props: IconProps) => (
     />
   </svg>
 );
+
+export const BrandMark = (props: IconProps) => (
+  <svg
+    width={32}
+    height={32}
+    viewBox="0 0 64 64"
+    fill="none"
+    aria-hidden="true"
+    {...props}
+  >
+    <rect width="64" height="64" rx="16" fill="#0B1120" />
+    <rect
+      x="1.5"
+      y="1.5"
+      width="61"
+      height="61"
+      rx="14.5"
+      stroke="#38BDF8"
+      strokeOpacity="0.4"
+      strokeWidth="3"
+    />
+    <text
+      x="13"
+      y="42"
+      fill="#38BDF8"
+      fontFamily="'Plus Jakarta Sans', Inter, system-ui, sans-serif"
+      fontWeight="800"
+      fontSize="27"
+      letterSpacing="-1"
+    >
+      SK
+    </text>
+    <rect x="37" y="47" width="14" height="3.5" rx="1.75" fill="#34D399" />
+  </svg>
+);

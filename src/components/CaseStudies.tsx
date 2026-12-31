@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { caseStudies } from "../data/caseStudies";
+import { handleTabKeyDown } from "../utils/tabs";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { CodeBlock } from "./CodeBlock";
 import { IconCheckCircle, IconChevronRight } from "./Icons";
@@ -8,10 +9,17 @@ import { Section } from "./Section";
 
 type ViewMode = "overview" | "architecture" | "config";
 
-const viewModes: { id: ViewMode; label: string }[] = [
-  { id: "overview", label: "Overview" },
-  { id: "architecture", label: "Architecture Diagram" },
-  { id: "config", label: "Sample Config" }
+const CASE_STUDY_IDS = caseStudies.map((cs) => cs.id);
+const VIEW_MODE_IDS: readonly ViewMode[] = [
+  "overview",
+  "architecture",
+  "config"
+];
+
+const viewModes: { id: ViewMode; label: string; shortLabel: string }[] = [
+  { id: "overview", label: "Overview", shortLabel: "Overview" },
+  { id: "architecture", label: "Architecture Diagram", shortLabel: "Diagram" },
+  { id: "config", label: "Sample Config", shortLabel: "Config" }
 ];
 
 export const CaseStudies = () => {
@@ -40,20 +48,35 @@ export const CaseStudies = () => {
           return (
             <button
               key={cs.id}
+              id={`cs-tab-${cs.id}`}
               type="button"
               role="tab"
+              tabIndex={isSelected ? 0 : -1}
               aria-selected={isSelected}
+              aria-controls="cs-workbench-panel"
               onClick={() => {
                 setSelectedId(cs.id);
                 setViewMode("overview");
               }}
+              onKeyDown={(e) =>
+                handleTabKeyDown(
+                  e,
+                  CASE_STUDY_IDS,
+                  cs.id,
+                  (next) => {
+                    setSelectedId(next);
+                    setViewMode("overview");
+                  },
+                  "cs-tab"
+                )
+              }
               className={`group rounded-2xl border p-5 text-left transition-all ${
                 isSelected
                   ? "border-sky-500/50 bg-surface-elevated shadow-card-hover"
                   : "border-slate-800/80 bg-surface/60 hover:border-slate-700 hover:bg-surface"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-xs text-sky-400">
                   Case Study {cs.number}
                 </span>
@@ -73,8 +96,13 @@ export const CaseStudies = () => {
       </div>
 
       {/* Workbench */}
-      <div className="card-surface overflow-hidden">
-        <div className="flex flex-col gap-4 border-b border-slate-800/80 bg-slate-900/50 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+      <div
+        id="cs-workbench-panel"
+        role="tabpanel"
+        aria-labelledby={`cs-tab-${selectedId}`}
+        className="card-surface overflow-hidden"
+      >
+        <div className="flex flex-col gap-4 border-b border-slate-800/80 bg-slate-900/50 p-5 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="font-mono text-xs text-emerald-400">
               {active.tag} · Study {active.number}
@@ -85,7 +113,7 @@ export const CaseStudies = () => {
           </div>
 
           <div
-            className="flex w-fit items-center gap-1 rounded-xl border border-slate-800 bg-[#060a14] p-1"
+            className="grid w-full grid-cols-3 gap-1 rounded-xl border border-slate-800 bg-[#060a14] p-1 sm:flex sm:w-fit"
             role="tablist"
             aria-label="Case study view mode"
           >
@@ -94,11 +122,23 @@ export const CaseStudies = () => {
               return (
                 <button
                   key={mode.id}
+                  id={`cs-mode-tab-${mode.id}`}
                   type="button"
                   role="tab"
+                  tabIndex={activeMode ? 0 : -1}
                   aria-selected={activeMode}
+                  aria-controls={`cs-mode-panel-${mode.id}`}
                   onClick={() => setViewMode(mode.id)}
-                  className={`relative rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                  onKeyDown={(e) =>
+                    handleTabKeyDown(
+                      e,
+                      VIEW_MODE_IDS,
+                      mode.id,
+                      setViewMode,
+                      "cs-mode-tab"
+                    )
+                  }
+                  className={`relative rounded-lg px-2.5 py-2 text-center text-xs font-medium transition-colors sm:px-3 sm:py-1.5 sm:whitespace-nowrap ${
                     activeMode
                       ? "text-slate-50"
                       : "text-slate-400 hover:text-slate-200"
@@ -111,14 +151,25 @@ export const CaseStudies = () => {
                       className="absolute inset-0 rounded-lg border border-sky-500/35 bg-sky-500/15"
                     />
                   )}
-                  <span className="relative z-10">{mode.label}</span>
+                  <span className="relative z-10 sm:hidden">
+                    {mode.shortLabel}
+                  </span>
+                  <span className="relative z-10 hidden sm:inline">
+                    {mode.label}
+                  </span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="p-5 sm:p-7">
+        <div
+          id={`cs-mode-panel-${viewMode}`}
+          role="tabpanel"
+          aria-labelledby={`cs-mode-tab-${viewMode}`}
+          tabIndex={0}
+          className="p-5 sm:p-7"
+        >
           <AnimatePresence mode="wait">
             {viewMode === "overview" && (
               <motion.div
@@ -198,8 +249,8 @@ export const CaseStudies = () => {
               >
                 <p className="text-sm text-slate-300">
                   Reference architecture illustrating the end-to-end delivery
-                  flow and trust boundaries. Scroll horizontally on narrow
-                  screens to inspect every stage.
+                  flow and trust boundaries. Automatically stacks vertically on
+                  mobile screens.
                 </p>
                 <ArchitectureDiagram id={active.id} />
               </motion.div>
