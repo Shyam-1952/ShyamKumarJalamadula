@@ -14,6 +14,8 @@ import {
 import {
   AnimatedStat,
   EASE_OUT,
+  MaskLine,
+  ParallaxLayer,
   staggerContainer,
   staggerItem
 } from "./MotionPrimitives";
@@ -70,14 +72,14 @@ export const Hero = () => {
   return (
     <section id="top" className="scroll-mt-24 pb-12 pt-8 sm:pb-16 sm:pt-12 lg:pt-16">
       <div className="grid items-center gap-10 lg:grid-cols-[1.15fr,0.85fr] lg:gap-12">
-        {/* Left: Editorial headline & CTAs */}
-        <motion.div
-          initial={{ y: 12 }}
-          animate={{ y: 0 }}
-          transition={{ duration: 0.5, ease: EASE_OUT }}
-          className="space-y-6"
-        >
-          <div className="flex flex-wrap items-center gap-3">
+        {/* Left: Editorial masked headline & staggered opening sequence */}
+        <div className="space-y-6">
+          <motion.div
+            initial={{ y: 10, opacity: 0.75 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.45, ease: EASE_OUT }}
+            className="flex flex-wrap items-center gap-3"
+          >
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 font-mono text-xs font-medium text-emerald-300">
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                 <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
@@ -89,65 +91,93 @@ export const Hero = () => {
               <IconMapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
               {profile.location}
             </span>
-          </div>
+          </motion.div>
 
           <div className="space-y-4">
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-sky-400">
+            <motion.p
+              initial={{ opacity: 0.4, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.45, delay: 0.05, ease: EASE_OUT }}
+              className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-sky-400"
+            >
               {profile.title}
-            </p>
+            </motion.p>
             <h1 className="font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-slate-50 sm:text-5xl lg:text-[3.5rem]">
-              <span className="bg-gradient-to-r from-slate-50 via-sky-200 to-sky-400 bg-clip-text text-transparent">
-                {profile.name}
-              </span>
+              <MaskLine immediate delay={0.08}>
+                <span className="bg-gradient-to-r from-slate-50 via-sky-200 to-sky-400 bg-clip-text text-transparent">
+                  {profile.name}
+                </span>
+              </MaskLine>
             </h1>
-            <p className="font-display text-lg font-semibold leading-snug text-slate-100 sm:text-xl">
+            <motion.p
+              initial={{ opacity: 0.35, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.16, ease: EASE_OUT }}
+              className="font-display text-lg font-semibold leading-snug text-slate-100 sm:text-xl"
+            >
               Supporting dependable software &amp; resilient{" "}
               <span className="text-sky-300">Azure infrastructure</span> with
               automated CI/CD.
-            </p>
-            <p className="max-w-xl text-base leading-relaxed text-slate-300">
+            </motion.p>
+            <motion.p
+              initial={{ opacity: 0.35, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.22, ease: EASE_OUT }}
+              className="max-w-xl text-base leading-relaxed text-slate-300"
+            >
               Hands-on across software support, Terraform IaC, multistage
               Jenkins &amp; Azure DevOps pipelines, and observable AKS platforms
               built for predictable, secure releases.
-            </p>
+            </motion.p>
           </div>
 
-          <div className="no-print flex flex-wrap items-center gap-3 pt-1">
-            <a
+          <motion.div
+            initial={{ opacity: 0.4, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.28, ease: EASE_OUT }}
+            className="no-print flex flex-wrap items-center gap-3 pt-1"
+          >
+            <motion.a
               href="#case-studies"
-              className="inline-flex items-center gap-2 rounded-xl bg-sky-400 px-5 py-3 text-sm font-semibold text-slate-950 shadow-[0_0_24px_-6px_rgba(56,189,248,0.65)] transition hover:bg-sky-300"
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.97 }}
+              className="inline-flex items-center gap-2 rounded-xl bg-sky-400 px-5 py-3 text-sm font-semibold text-slate-950 shadow-[0_0_24px_-6px_rgba(56,189,248,0.65)] transition-colors hover:bg-sky-300"
             >
               <span>View Case Studies</span>
               <IconArrowUpRight className="h-4 w-4" />
-            </a>
-            <button
+            </motion.a>
+            <motion.button
               type="button"
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.97 }}
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-surface-elevated/80 px-4 py-3 text-sm font-semibold text-slate-100 transition hover:border-sky-400/50 hover:text-sky-300"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-surface-elevated/80 px-4 py-3 text-sm font-semibold text-slate-100 transition-colors hover:border-sky-400/50 hover:text-sky-300"
             >
               <IconDownload className="h-4 w-4" />
               <span>Save Resume</span>
-            </button>
-            <a
+            </motion.button>
+            <motion.a
               href={profile.githubUrl}
               target="_blank"
               rel="noreferrer"
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.95 }}
               aria-label="Visit Shyam's GitHub profile"
-              className="inline-flex h-[46px] w-[46px] items-center justify-center rounded-xl border border-slate-700 bg-surface/80 text-slate-200 transition hover:border-sky-400/50 hover:text-sky-300"
+              className="inline-flex h-[46px] w-[46px] items-center justify-center rounded-xl border border-slate-700 bg-surface/80 text-slate-200 transition-colors hover:border-sky-400/50 hover:text-sky-300"
             >
               <IconGitHub className="h-5 w-5" />
-            </a>
-          </div>
-        </motion.div>
+            </motion.a>
+          </motion.div>
+        </div>
 
-        {/* Right: Interactive DevOps Workspace Preview */}
-        <motion.div
-          initial={{ y: 14 }}
-          animate={{ y: 0 }}
-          transition={{ duration: 0.55, delay: 0.05, ease: EASE_OUT }}
-          className="no-print"
-        >
-          <SpotlightCard className="card-surface overflow-hidden">
+        {/* Right: Interactive DevOps Workspace Preview with subtle scroll parallax */}
+        <ParallaxLayer offset={24} className="no-print">
+          <motion.div
+            initial={{ opacity: 0.5, y: 20, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.65, delay: 0.14, ease: EASE_OUT }}
+          >
+            <SpotlightCard className="card-surface overflow-hidden">
             <div className="flex flex-col gap-3 border-b border-slate-800/90 bg-slate-900/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-center gap-2">
                 <IconTerminal className="h-4 w-4 shrink-0 text-sky-400" />
@@ -331,7 +361,8 @@ export const Hero = () => {
               </AnimatePresence>
             </div>
           </SpotlightCard>
-        </motion.div>
+          </motion.div>
+        </ParallaxLayer>
       </div>
 
       {/* Metrics Strip */}

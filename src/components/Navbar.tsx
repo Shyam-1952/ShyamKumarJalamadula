@@ -111,7 +111,10 @@ export const Navbar = ({
   }, [mobileOpen]);
 
   return (
-    <header
+    <motion.header
+      initial={{ y: -14, opacity: 0.9 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
       className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
         scrolled || mobileOpen
           ? "border-slate-800/90 bg-canvas/90 backdrop-blur-xl"
@@ -248,6 +251,6 @@ export const Navbar = ({
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </motion.header>
   );
 };

@@ -5,6 +5,7 @@ import { handleTabKeyDown } from "../utils/tabs";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { CodeBlock } from "./CodeBlock";
 import { IconCheckCircle, IconChevronRight } from "./Icons";
+import { EASE_OUT, staggerContainer, staggerItem } from "./MotionPrimitives";
 import { Section } from "./Section";
 
 type ViewMode = "overview" | "architecture" | "config";
@@ -38,7 +39,11 @@ export const CaseStudies = () => {
       description="Explore the problem, approach, visual system architecture, and representative configuration for each engineering initiative."
     >
       {/* Selector tabs */}
-      <div
+      <motion.div
+        variants={staggerContainer}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: "some" }}
         className="grid gap-3 md:grid-cols-2"
         role="tablist"
         aria-label="Choose a case study"
@@ -46,8 +51,10 @@ export const CaseStudies = () => {
         {caseStudies.map((cs) => {
           const isSelected = cs.id === selectedId;
           return (
-            <button
+            <motion.button
               key={cs.id}
+              variants={staggerItem}
+              whileTap={{ scale: 0.99 }}
               id={`cs-tab-${cs.id}`}
               type="button"
               role="tab"
@@ -70,7 +77,7 @@ export const CaseStudies = () => {
                   "cs-tab"
                 )
               }
-              className={`group rounded-2xl border p-5 text-left transition-all ${
+              className={`group rounded-2xl border p-5 text-left transition-[border-color,background-color,box-shadow] duration-300 ${
                 isSelected
                   ? "border-sky-500/50 bg-surface-elevated shadow-card-hover"
                   : "border-slate-800/80 bg-surface/60 hover:border-slate-700 hover:bg-surface"
@@ -90,16 +97,20 @@ export const CaseStudies = () => {
               <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
                 {cs.summary}
               </p>
-            </button>
+            </motion.button>
           );
         })}
-      </div>
+      </motion.div>
 
       {/* Workbench */}
-      <div
+      <motion.div
         id="cs-workbench-panel"
         role="tabpanel"
         aria-labelledby={`cs-tab-${selectedId}`}
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: "some" }}
+        transition={{ duration: 0.55, delay: 0.08, ease: EASE_OUT }}
         className="card-surface overflow-hidden"
       >
         <div className="flex flex-col gap-4 border-b border-slate-800/80 bg-slate-900/50 p-5 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
@@ -279,7 +290,7 @@ export const CaseStudies = () => {
             )}
           </AnimatePresence>
         </div>
-      </div>
+      </motion.div>
     </Section>
   );
 };

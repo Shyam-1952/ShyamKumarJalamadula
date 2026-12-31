@@ -1,4 +1,10 @@
-import { MotionConfig } from "framer-motion";
+import {
+  MotionConfig,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform
+} from "framer-motion";
 import { useEffect, useState, type ReactNode } from "react";
 import { CaseStudies } from "./components/CaseStudies";
 import { CommandPalette } from "./components/CommandPalette";
@@ -6,6 +12,7 @@ import { Contact } from "./components/Contact";
 import { Experience } from "./components/Experience";
 import { Footer } from "./components/Footer";
 import { Hero } from "./components/Hero";
+import { SectionDivider } from "./components/MotionPrimitives";
 import { Navbar } from "./components/Navbar";
 import { Skills } from "./components/Skills";
 import { useTheme } from "./utils/useTheme";
@@ -29,6 +36,12 @@ function App() {
     id: string;
     nonce: number;
   } | null>(null);
+
+  const reducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const gridY = useTransform(scrollYProgress, [0, 1], [0, -110]);
+  const glowY = useTransform(scrollYProgress, [0, 0.5], [0, 120]);
+  const glowOpacity = useTransform(scrollYProgress, [0, 0.45], [0.95, 0.25]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -56,13 +69,23 @@ function App() {
           Skip to main content
         </a>
 
-        {/* Subtle architectural blueprint backdrop & ambient horizon glow */}
+        {/* Scroll-linked parallax architectural backdrop */}
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[760px] overflow-hidden"
+          className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[820px] overflow-hidden"
         >
-          <div className="bg-grid-blueprint mask-radial-fade absolute inset-0 opacity-80" />
-          <div className="animate-slow-breathe absolute left-1/2 top-[-220px] h-[520px] w-[960px] -translate-x-1/2 rounded-full bg-sky-500/[0.09] blur-[120px]" />
+          <motion.div
+            style={reducedMotion ? undefined : { y: gridY }}
+            className="bg-grid-blueprint mask-radial-fade absolute inset-0 opacity-80 will-change-transform"
+          />
+          <motion.div
+            style={
+              reducedMotion
+                ? undefined
+                : { y: glowY, opacity: glowOpacity }
+            }
+            className="animate-slow-breathe absolute left-1/2 top-[-220px] h-[520px] w-[960px] -translate-x-1/2 rounded-full bg-sky-500/[0.09] blur-[120px] will-change-transform"
+          />
         </div>
 
         <Navbar
@@ -76,6 +99,7 @@ function App() {
           <Band>
             <Hero />
           </Band>
+          <SectionDivider />
           <Band>
             <Skills />
           </Band>

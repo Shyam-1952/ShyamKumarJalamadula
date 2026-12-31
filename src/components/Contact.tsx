@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { useState, type FormEvent } from "react";
 import { profile } from "../data/profile";
 import { copyToClipboard } from "../utils/clipboard";
@@ -12,6 +13,7 @@ import {
   IconMapPin,
   IconPhone
 } from "./Icons";
+import { EASE_OUT } from "./MotionPrimitives";
 import { Section } from "./Section";
 
 const DEFAULT_SUBJECT = `Opportunity for ${profile.title}`;
@@ -106,8 +108,12 @@ export const Contact = () => {
     >
       <div className="grid items-start gap-6 lg:grid-cols-[1.2fr,0.9fr]">
         {/* Working email composer (opens Gmail Web directly + mailto & copy fallbacks) */}
-        <form
+        <motion.form
           onSubmit={handleSendViaGmail}
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.55, ease: EASE_OUT }}
           className="card-surface space-y-4 p-6 sm:p-8"
           noValidate
         >
@@ -194,30 +200,36 @@ export const Contact = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <button
+            <motion.button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-sky-400 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-sky-300"
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.97 }}
+              className="inline-flex items-center gap-2 rounded-xl bg-sky-400 px-5 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-sky-300"
             >
               <IconMail className="h-4 w-4" />
               <span>Send via Gmail</span>
               <IconArrowUpRight className="h-4 w-4" />
-            </button>
+            </motion.button>
 
-            <a
+            <motion.a
               href={getMailtoUrl()}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-surface-elevated px-4 py-3 text-sm font-medium text-slate-100 transition hover:border-sky-400/50 hover:text-sky-200"
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.97 }}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-surface-elevated px-4 py-3 text-sm font-medium text-slate-100 transition-colors hover:border-sky-400/50 hover:text-sky-200"
             >
               <span>Mail App</span>
-            </a>
+            </motion.a>
 
-            <button
+            <motion.button
               type="button"
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.97 }}
               onClick={handleCopyDraft}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-surface-elevated px-4 py-3 text-sm font-medium text-slate-100 transition hover:border-emerald-400/50 hover:text-emerald-200"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-surface-elevated px-4 py-3 text-sm font-medium text-slate-100 transition-colors hover:border-emerald-400/50 hover:text-emerald-200"
             >
               <IconCopy className="h-4 w-4" />
               <span>Copy draft</span>
-            </button>
+            </motion.button>
           </div>
 
           {feedback && (
@@ -236,10 +248,16 @@ export const Contact = () => {
               <span>{feedback.text}</span>
             </p>
           )}
-        </form>
+        </motion.form>
 
         {/* Direct contact channels */}
-        <div className="card-surface space-y-4 p-6 sm:p-8">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.55, delay: 0.1, ease: EASE_OUT }}
+          className="card-surface space-y-4 p-6 sm:p-8"
+        >
           <div className="space-y-1">
             <p className="font-mono text-xs uppercase tracking-[0.16em] text-slate-400">
               Direct Channels
@@ -334,7 +352,7 @@ export const Contact = () => {
             </div>
             <IconArrowUpRight className="h-4 w-4 shrink-0 text-slate-400" />
           </a>
-        </div>
+        </motion.div>
       </div>
     </Section>
   );
