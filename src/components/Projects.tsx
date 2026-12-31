@@ -45,7 +45,7 @@ export const Projects = () => {
       title="Featured projects & delivery systems"
       description="Selected CI/CD, Infrastructure as Code, and cloud platform work—including inspectable pipeline and module patterns."
     >
-      {/* Symmetrical 1 + 2 bento grid (items-start prevents stretching sibling card when snippet opens) */}
+      {/* Responsive project grid (single featured project spans full width) */}
       <motion.div
         variants={staggerContainer}
         initial="hidden"

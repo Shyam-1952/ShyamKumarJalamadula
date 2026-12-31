@@ -21,10 +21,10 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    id: "falconsystem",
-    name: "Falconsystem",
+    id: "image-infosystems",
+    name: "Image InfoSystems",
     subtitle: "Jenkins CI/CD to AKS",
-    role: "DevOps Engineer",
+    role: "Executive - Software Support",
     featured: true,
     description:
       "End-to-end Jenkins multistage pipelines for Angular (frontend) and Python (backend) services—building Docker images, publishing securely to Azure Container Registry, and promoting workloads across isolated AKS namespaces.",
@@ -42,8 +42,8 @@ export const projects: Project[] = [
       code: `pipeline {
   agent any
   environment {
-    ACR_NAME = 'falconregistry.azurecr.io'
-    IMAGE    = "\${ACR_NAME}/falcon-api:\${BUILD_NUMBER}"
+    ACR_NAME = 'imageinfosystems.azurecr.io'
+    IMAGE    = "\${ACR_NAME}/app-api:\${BUILD_NUMBER}"
   }
   stages {
     stage('Build & Test') {
@@ -67,73 +67,6 @@ export const projects: Project[] = [
     }
   }
 }`
-    }
-  },
-  {
-    id: "brightpath",
-    name: "BrightPath Solutions",
-    subtitle: "Azure DevOps & Terraform",
-    role: "DevOps Engineer",
-    description:
-      "Azure DevOps YAML pipelines paired with modular Terraform to provision Azure networking and deploy containerized workloads to AKS with SonarQube quality gates and production approvals.",
-    tech: ["Azure DevOps", "Terraform", "AKS", "Helm", "Azure Networking"],
-    highlights: [
-      "Created reusable Terraform modules and workspaces for VNets, NSGs, Application Gateway, and Load Balancers.",
-      "Integrated SonarQube static analysis and manual approvals directly into release pipelines.",
-      "Aligned infrastructure provisioning with application rollouts to eliminate environment mismatch."
-    ],
-    flow: ["Azure Repos", "TF Plan", "Approval", "TF Apply", "Helm / AKS"],
-    snippetLabel: "Illustrative Terraform module pattern",
-    snippet: {
-      filename: "main.tf",
-      language: "hcl",
-      code: `module "network" {
-  source   = "./modules/vnet"
-  for_each = local.env_subnets
-
-  name                = "vnet-\${terraform.workspace}"
-  address_space       = each.value.cidr
-  location            = var.location
-  resource_group_name = azurerm_resource_group.core.name
-  nsg_rules           = each.value.nsg_rules
-  tags                = local.common_tags
-}`
-    }
-  },
-  {
-    id: "portfolio",
-    name: "Portfolio Engineering",
-    subtitle: "React, TypeScript & GitHub Pages",
-    role: "Creator & Maintainer",
-    description:
-      "Accessible, responsive developer portfolio built with React, TypeScript, Tailwind CSS, and Framer Motion—automatically typechecked, built, and deployed to GitHub Pages via GitHub Actions.",
-    tech: ["React", "TypeScript", "Tailwind CSS", "Vite", "GitHub Actions"],
-    highlights: [
-      "Automated CI/CD workflow runs npm ci, strict TypeScript checking, Vite build, and GitHub Pages deployment on every push to main.",
-      "Interactive DevOps case studies featuring custom SVG architecture diagrams and copyable config snippets.",
-      "Mobile-first responsive layout respecting reduced motion preferences and WCAG AA contrast."
-    ],
-    flow: ["Git Push", "CI Install", "tsc + build", "Pages Upload", "Live"],
-    repoUrl: "https://github.com/Shyam-1952",
-    snippetLabel: "Actual repository workflow (.github/workflows/static.yml)",
-    snippet: {
-      filename: "static.yml",
-      language: "yaml",
-      code: `on:
-  push:
-    branches: ["main"]
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: '18' }
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: './dist' }
-      - uses: actions/deploy-pages@v4`
     }
   }
 ];
