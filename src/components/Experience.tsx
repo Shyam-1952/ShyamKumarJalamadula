@@ -21,71 +21,74 @@ export const Experience = () => (
     <div className="container-page space-y-12">
       <DirectionalRule />
 
-      <div className="grid gap-8 md:grid-cols-12 md:gap-10">
-        <div className="md:col-span-3">
-          <h2 id="experience-heading" className="text-sm font-semibold text-fg">
-            <HeadingReveal>Experience</HeadingReveal>
-          </h2>
-        </div>
+      <div className="space-y-1.5">
+        <h2 id="experience-heading" className="text-xl font-semibold text-fg sm:text-2xl">
+          <HeadingReveal>Experience</HeadingReveal>
+        </h2>
+        <p className="text-sm text-fg-muted">
+          Production software support, Azure infrastructure automation, and release engineering.
+        </p>
+      </div>
 
-        <div className="space-y-10 md:col-span-9">
-          {experiences.map((exp) => (
-            <article key={`${exp.company}-${exp.period}`} className="space-y-5">
-              <motion.div
-                variants={itemLift}
-                initial="hidden"
-                whileInView="visible"
-                viewport={VIEWPORT_ONCE}
-                className="space-y-2"
-              >
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                  <div>
-                    <h3 className="text-lg font-semibold text-fg">{exp.role}</h3>
-                    <p className="text-sm text-fg-secondary">
-                      {exp.company} · {exp.focus}
-                    </p>
-                  </div>
-                  <p className="tabular-nums shrink-0 font-mono text-xs text-fg-muted">
-                    {exp.period}
-                  </p>
-                </div>
-
+      <div className="space-y-12">
+        {experiences.map((exp) => (
+          <article
+            key={`${exp.company}-${exp.period}`}
+            className="grid gap-8 border-t border-border pt-8 lg:grid-cols-12 lg:gap-12"
+          >
+            {/* Left role metadata column */}
+            <motion.div
+              variants={itemLift}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_ONCE}
+              className="space-y-3 lg:col-span-4"
+            >
+              <p className="tabular-nums font-mono text-xs text-accent">
+                {exp.period}
+              </p>
+              <div className="space-y-1">
+                <h3 className="text-xl font-semibold text-fg">{exp.role}</h3>
+                <p className="text-sm font-medium text-fg-secondary">
+                  {exp.company}
+                </p>
                 <p className="text-xs text-fg-muted">
-                  {exp.location} · {exp.type}
+                  {exp.focus} · {exp.type} · {exp.location}
                 </p>
+              </div>
+              <p className="max-w-[52ch] pt-1 text-sm leading-[1.7] text-fg-secondary">
+                {exp.summary}
+              </p>
+            </motion.div>
 
-                <p className="max-w-[65ch] pt-1 text-[15px] leading-[1.7] text-fg-secondary">
-                  {exp.summary}
-                </p>
-              </motion.div>
-
-              {/* Scroll-synchronized timeline rail — draws smoothly with scroll */}
+            {/* Right scroll-synchronized timeline rail — single column aligned cleanly */}
+            <div className="lg:col-span-8">
               <ScrollTimelineRail className="pt-1">
                 <motion.ul
                   variants={bulletStagger}
                   initial="hidden"
                   whileInView="visible"
                   viewport={VIEWPORT_ONCE}
-                  className="max-w-[68ch] space-y-3"
+                  className="space-y-4"
                 >
                   {exp.highlights.map((item) => (
                     <motion.li
                       key={item}
                       variants={itemLift}
-                      className="relative text-sm leading-relaxed text-fg-secondary"
+                      className="relative text-[15px] leading-relaxed text-fg-secondary"
                     >
                       <span
                         aria-hidden="true"
-                        className="absolute -left-[20px] top-[8px] h-[7px] w-[7px] rounded-full border border-accent bg-bg"
+                        className="absolute -left-[20px] top-[9px] h-[7px] w-[7px] rounded-full border border-accent bg-bg"
                       />
                       <span>{item}</span>
                     </motion.li>
                   ))}
                 </motion.ul>
               </ScrollTimelineRail>
-            </article>
-          ))}
-        </div>
+            </div>
+          </article>
+        ))}
       </div>
     </div>
   </section>

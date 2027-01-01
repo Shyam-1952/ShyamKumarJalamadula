@@ -24,36 +24,38 @@ export const About = () => {
       <div className="container-page space-y-12">
         <DirectionalRule />
 
-        <div className="grid gap-8 md:grid-cols-12 md:gap-10">
-          <div className="md:col-span-3">
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-2">
             <h2 id="about-heading" className="text-sm font-semibold text-fg">
               <HeadingReveal>About</HeadingReveal>
             </h2>
           </div>
 
-          <div className="space-y-8 md:col-span-9">
+          <div className="space-y-10 lg:col-span-10">
             <motion.div
               variants={staggerList}
               initial="hidden"
               whileInView="visible"
               viewport={VIEWPORT_ONCE}
-              className="max-w-[65ch] space-y-4"
+              className="space-y-5"
             >
               <motion.p
                 variants={itemLift}
-                className="text-base font-medium leading-[1.65] text-fg sm:text-lg"
+                className="max-w-[68ch] text-lg font-medium leading-[1.6] text-fg sm:text-xl"
               >
                 {aboutCopy.lead}
               </motion.p>
-              {aboutCopy.paragraphs.map((para) => (
-                <motion.p
-                  key={para.slice(0, 24)}
-                  variants={itemLift}
-                  className="text-[15px] leading-[1.7] text-fg-secondary"
-                >
-                  {para}
-                </motion.p>
-              ))}
+              <div className="grid gap-6 md:grid-cols-2 lg:gap-10">
+                {aboutCopy.paragraphs.map((para) => (
+                  <motion.p
+                    key={para.slice(0, 24)}
+                    variants={itemLift}
+                    className="text-[15px] leading-[1.7] text-fg-secondary"
+                  >
+                    {para}
+                  </motion.p>
+                ))}
+              </div>
             </motion.div>
 
             <DirectionalRule delay={0.06} />
@@ -63,7 +65,7 @@ export const About = () => {
               initial="hidden"
               whileInView="visible"
               viewport={VIEWPORT_ONCE}
-              className="grid gap-x-8 gap-y-4 sm:grid-cols-2"
+              className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-4"
             >
               {aboutCopy.facts.map((fact) => (
                 <motion.div key={fact.label} variants={itemLift} className="space-y-0.5">

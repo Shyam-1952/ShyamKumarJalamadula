@@ -177,7 +177,7 @@ export const Contact = () => {
           <h2 id="contact-heading" className="text-xl font-semibold text-fg sm:text-2xl">
             <HeadingReveal>Contact</HeadingReveal>
           </h2>
-          <p className="max-w-[58ch] text-sm text-fg-muted">
+          <p className="text-sm text-fg-muted">
             Open to software support, Azure infrastructure, DevOps, and platform
             engineering opportunities.
           </p>
@@ -188,11 +188,11 @@ export const Contact = () => {
           initial="hidden"
           whileInView="visible"
           viewport={VIEWPORT_ONCE}
-          className="grid gap-10 md:grid-cols-12 md:gap-12"
+          className="grid gap-10 lg:grid-cols-12 lg:gap-14"
         >
           <form
             onSubmit={handleSubmit}
-            className="no-print space-y-4 md:col-span-7"
+            className="no-print space-y-4 lg:col-span-7"
             noValidate
           >
             <div className="grid gap-4 sm:grid-cols-2">
@@ -333,7 +333,7 @@ export const Contact = () => {
             </AnimatePresence>
           </form>
 
-          <dl className="divide-y divide-border self-start border-y border-border md:col-span-5">
+          <dl className="divide-y divide-border self-start border-y border-border lg:col-span-5">
             <div className="flex items-center justify-between gap-3 py-4">
               <div className="flex min-w-0 items-center gap-3">
                 <IconMail className="h-4 w-4 shrink-0 text-fg-muted" />

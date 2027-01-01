@@ -170,7 +170,7 @@ export const Projects = () => {
           <h2 id="projects-heading" className="text-xl font-semibold text-fg sm:text-2xl">
             <HeadingReveal>Selected work</HeadingReveal>
           </h2>
-          <p className="max-w-[58ch] text-sm text-fg-muted">
+          <p className="text-sm text-fg-muted">
             Production platform engineering and open-source work with sanitized
             configurations and real workflow code.
           </p>
@@ -186,28 +186,69 @@ export const Projects = () => {
               <article key={project.id} className="space-y-6">
                 {index > 0 && <DirectionalRule className="mb-10" />}
 
-                {/* Scroll-scrubbed clip-path reveal + pointer-only 3D tilt */}
-                <ScrollMaskFrame>
-                  <ProjectPreview kind={project.previewKind} />
-                </ScrollMaskFrame>
+                {/* Side-by-side full-width composition on desktop (alternating) */}
+                <div className="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-12 xl:gap-14">
+                  <div
+                    className={`lg:col-span-7 ${
+                      index % 2 === 1 ? "lg:order-2" : "lg:order-1"
+                    }`}
+                  >
+                    <ScrollMaskFrame>
+                      <ProjectPreview kind={project.previewKind} />
+                    </ScrollMaskFrame>
+                  </div>
 
-                <motion.div
-                  variants={itemLift}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={VIEWPORT_ONCE}
-                  className="grid gap-8 md:grid-cols-12"
-                >
-                  <div className="space-y-2 md:col-span-5">
-                    <p className="text-xs font-medium text-fg-muted">
-                      {project.eyebrow}
-                    </p>
-                    <h3 className="text-xl font-semibold text-fg">
-                      {project.name}
-                    </h3>
-                    <p className="text-sm text-fg-muted">{project.subtitle}</p>
+                  <motion.div
+                    variants={itemLift}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={VIEWPORT_ONCE}
+                    className={`space-y-5 lg:col-span-5 ${
+                      index % 2 === 1 ? "lg:order-1" : "lg:order-2"
+                    }`}
+                  >
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-medium text-fg-muted">
+                        {project.eyebrow}
+                      </p>
+                      <h3 className="text-xl font-semibold text-fg sm:text-2xl">
+                        {project.name}
+                      </h3>
+                      <p className="text-sm text-fg-muted">{project.subtitle}</p>
+                    </div>
 
-                    <div className="no-print flex flex-wrap items-center gap-2 pt-3">
+                    <div className="space-y-3 border-t border-border pt-4">
+                      <div className="space-y-1">
+                        <h4 className="text-xs font-medium text-fg-muted">
+                          Problem
+                        </h4>
+                        <p className="text-sm leading-relaxed text-fg-secondary">
+                          {project.problem}
+                        </p>
+                      </div>
+
+                      <div className="space-y-1">
+                        <h4 className="text-xs font-medium text-fg-muted">
+                          Contribution
+                        </h4>
+                        <p className="text-sm leading-relaxed text-fg-secondary">
+                          {project.contribution}
+                        </p>
+                      </div>
+                    </div>
+
+                    <ul className="flex flex-wrap gap-1.5">
+                      {project.tech.map((t) => (
+                        <li
+                          key={t}
+                          className="tag transition-colors duration-150 hover:border-border-strong hover:text-fg"
+                        >
+                          {t}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="no-print flex flex-wrap items-center gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => setOpenId(isOpen ? null : project.id)}
@@ -251,41 +292,10 @@ export const Projects = () => {
                         </a>
                       )}
                     </div>
-                  </div>
-
-                  <div className="space-y-4 md:col-span-7">
-                    <div className="space-y-1">
-                      <h4 className="text-xs font-medium text-fg-muted">
-                        Problem
-                      </h4>
-                      <p className="text-sm leading-relaxed text-fg-secondary">
-                        {project.problem}
-                      </p>
-                    </div>
-
-                    <div className="space-y-1">
-                      <h4 className="text-xs font-medium text-fg-muted">
-                        Contribution
-                      </h4>
-                      <p className="text-sm leading-relaxed text-fg-secondary">
-                        {project.contribution}
-                      </p>
-                    </div>
-
-                    <ul className="flex flex-wrap gap-1.5 pt-1">
-                      {project.tech.map((t) => (
-                        <li
-                          key={t}
-                          className="tag transition-colors duration-150 hover:border-border-strong hover:text-fg"
-                        >
-                          {t}
-                        </li>
-                      ))}
-                    </ul>
 
                     <p className="text-xs text-fg-muted">{project.context}</p>
-                  </div>
-                </motion.div>
+                  </motion.div>
+                </div>
 
                 <AnimatePresence initial={false}>
                   {isOpen && snippet && (

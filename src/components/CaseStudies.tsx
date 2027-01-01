@@ -50,7 +50,7 @@ export const CaseStudies = () => {
           <h2 id="case-studies-heading" className="text-xl font-semibold text-fg sm:text-2xl">
             <HeadingReveal>Case studies</HeadingReveal>
           </h2>
-          <p className="max-w-[58ch] text-sm text-fg-muted">
+          <p className="text-sm text-fg-muted">
             Detailed walkthroughs of real pipeline and infrastructure workflows.
           </p>
         </div>
@@ -186,8 +186,8 @@ export const CaseStudies = () => {
                     ))}
                   </dl>
 
-                  <div className="grid gap-8 md:grid-cols-2">
-                    <div className="space-y-5">
+                  <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+                    <div className="space-y-5 lg:col-span-5">
                       <div className="space-y-1.5">
                         <h4 className="text-xs font-semibold text-fg">
                           Problem
@@ -207,7 +207,7 @@ export const CaseStudies = () => {
                       </div>
                     </div>
 
-                    <div className="space-y-2.5">
+                    <div className="space-y-2.5 lg:col-span-7">
                       <h4 className="text-xs font-semibold text-fg">
                         Approach
                       </h4>

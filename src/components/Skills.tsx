@@ -104,9 +104,9 @@ export const Skills = () => {
                   delay: rowIdx * 0.03,
                   ease: MOTION.ease
                 }}
-                className="grid gap-3 py-5 md:grid-cols-12 md:items-start md:gap-8"
+                className="grid gap-3 py-6 lg:grid-cols-12 lg:items-start lg:gap-10"
               >
-                <div className="md:col-span-4">
+                <div className="lg:col-span-3">
                   <h3 className="text-sm font-semibold text-fg">
                     {category.name}
                   </h3>
@@ -115,7 +115,7 @@ export const Skills = () => {
                   </p>
                 </div>
 
-                <ul className="flex flex-wrap gap-1.5 md:col-span-8">
+                <ul className="flex flex-wrap gap-2 lg:col-span-9">
                   {category.items.map((item) => (
                     <li
                       key={item}
