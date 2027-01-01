@@ -4,22 +4,17 @@ import { caseStudies } from "../data/caseStudies";
 import { handleTabKeyDown } from "../utils/tabs";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { CodeBlock } from "./CodeBlock";
-import { IconCheckCircle } from "./Icons";
-import { Section } from "./Section";
+import { DrawRule, EASE_OUT_EXPO } from "./MotionPrimitives";
 
 type ViewMode = "overview" | "architecture" | "config";
 
 const CASE_STUDY_IDS = caseStudies.map((cs) => cs.id);
-const VIEW_MODE_IDS: readonly ViewMode[] = [
-  "overview",
-  "architecture",
-  "config"
-];
+const VIEW_MODE_IDS: readonly ViewMode[] = ["overview", "architecture", "config"];
 
-const viewModes: { id: ViewMode; label: string; shortLabel: string }[] = [
-  { id: "overview", label: "Overview", shortLabel: "Overview" },
-  { id: "architecture", label: "Architecture", shortLabel: "Diagram" },
-  { id: "config", label: "Configuration", shortLabel: "Config" }
+const viewModes: { id: ViewMode; label: string }[] = [
+  { id: "overview", label: "Narrative" },
+  { id: "architecture", label: "Diagram" },
+  { id: "config", label: "Code" }
 ];
 
 export const CaseStudies = () => {
@@ -27,96 +22,105 @@ export const CaseStudies = () => {
   const [viewMode, setViewMode] = useState<ViewMode>("overview");
   const [snippetIdx, setSnippetIdx] = useState(0);
 
-  const active =
-    caseStudies.find((cs) => cs.id === selectedId) ?? caseStudies[0];
+  const active = caseStudies.find((cs) => cs.id === selectedId) ?? caseStudies[0];
   const currentSnippet = active.snippets[snippetIdx] ?? active.snippets[0];
 
-  const selectCaseStudy = (id: typeof selectedId) => {
+  const selectStudy = (id: typeof selectedId) => {
     setSelectedId(id);
     setViewMode("overview");
     setSnippetIdx(0);
   };
 
   return (
-    <Section
+    <section
       id="case-studies"
-      index="05"
-      eyebrow="Case Studies"
-      title="How I solve infrastructure & delivery problems"
-      description="Inspect the problem, engineering approach, system diagram, and working reference configurations."
+      aria-labelledby="case-studies-heading"
+      className="scroll-mt-20 bg-canvas-alt py-24 sm:py-28 lg:py-36"
     >
-      <div className="space-y-6">
-        {/* Case study selector */}
+      <div className="editorial-container space-y-12 sm:space-y-16">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="space-y-3">
+            <p className="tabular-nums font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
+              05 — Monograph
+            </p>
+            <h2
+              id="case-studies-heading"
+              className="font-serif text-[clamp(2.5rem,5vw,4.25rem)] font-normal leading-[1.02] tracking-[-0.02em] text-ink"
+            >
+              Case <span className="italic">Studies</span>
+            </h2>
+          </div>
+          <p className="max-w-[40ch] text-sm leading-relaxed text-ink-secondary">
+            Deep dives into the problem, architectural trade-offs, system
+            diagrams, and sanitized production patterns.
+          </p>
+        </div>
+
+        {/* Open horizontal study selector — zero boxy cards */}
         <div
-          className="no-print grid gap-4 md:grid-cols-2"
           role="tablist"
           aria-label="Choose a case study"
+          className="no-print grid gap-0 rule-t rule-b md:grid-cols-2"
         >
-          {caseStudies.map((cs) => {
-            const isSelected = cs.id === selectedId;
+          {caseStudies.map((cs, i) => {
+            const selected = cs.id === selectedId;
             return (
               <button
                 key={cs.id}
                 id={`cs-tab-${cs.id}`}
                 type="button"
                 role="tab"
-                tabIndex={isSelected ? 0 : -1}
-                aria-selected={isSelected}
+                tabIndex={selected ? 0 : -1}
+                aria-selected={selected}
                 aria-controls="cs-workbench-panel"
-                onClick={() => selectCaseStudy(cs.id)}
+                onClick={() => selectStudy(cs.id)}
                 onKeyDown={(e) =>
-                  handleTabKeyDown(
-                    e,
-                    CASE_STUDY_IDS,
-                    cs.id,
-                    selectCaseStudy,
-                    "cs-tab"
-                  )
+                  handleTabKeyDown(e, CASE_STUDY_IDS, cs.id, selectStudy, "cs-tab")
                 }
-                className={`rounded-2xl border p-5 text-left transition-colors ${
-                  isSelected
-                    ? "border-accent bg-surface-elevated"
-                    : "border-hairline bg-surface hover:border-hairline-strong"
-                }`}
+                className={`relative py-7 text-left transition-colors ${
+                  i === 0 ? "md:pr-10 md:border-r md:border-rule" : "border-t border-rule md:border-t-0 md:pl-10"
+                } ${selected ? "text-ink" : "text-ink-muted hover:text-ink"}`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="tabular-nums font-mono text-xs font-medium text-accent">
-                    Case Study {cs.number}
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="tabular-nums font-mono text-xs text-accent">
+                    Study {cs.number}
                   </span>
-                  <span className="rounded border border-hairline bg-surface-subtle px-2 py-0.5 font-mono text-[11px] text-ink-muted">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
                     {cs.tag}
                   </span>
                 </div>
-                <h3 className="mt-2 font-display text-lg font-bold text-ink">
+                <h3 className="mt-2.5 font-serif text-2xl leading-tight sm:text-3xl">
                   {cs.title}
                 </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+                <p className="mt-2 max-w-[48ch] text-sm leading-relaxed text-ink-secondary">
                   {cs.summary}
                 </p>
+                {selected && (
+                  <motion.span
+                    layoutId="cs-selector-rule"
+                    transition={{ duration: 0.3, ease: EASE_OUT_EXPO }}
+                    className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-accent"
+                  />
+                )}
               </button>
             );
           })}
         </div>
 
-        {/* Interactive workbench */}
+        {/* Open Monograph Reader */}
         <div
           id="cs-workbench-panel"
           role="tabpanel"
           aria-labelledby={`cs-tab-${selectedId}`}
-          className="panel overflow-hidden rounded-2xl"
+          className="space-y-10"
         >
-          <div className="flex flex-col gap-4 border-b border-hairline bg-surface-subtle p-5 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="font-mono text-xs text-ink-muted">
-                {active.tag} · Study {active.number}
-              </p>
-              <h3 className="mt-0.5 font-display text-xl font-bold text-ink">
-                {active.title}
-              </h3>
-            </div>
-
+          {/* Sub-navigation bar */}
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h3 className="font-serif text-2xl text-ink sm:text-3xl">
+              {active.title}
+            </h3>
             <div
-              className="no-print grid w-full grid-cols-3 gap-1 rounded-lg border border-hairline bg-canvas p-1 sm:flex sm:w-fit"
+              className="no-print flex items-center gap-6"
               role="tablist"
               aria-label="Case study view mode"
             >
@@ -133,22 +137,20 @@ export const CaseStudies = () => {
                     aria-controls={`cs-mode-panel-${mode.id}`}
                     onClick={() => setViewMode(mode.id)}
                     onKeyDown={(e) =>
-                      handleTabKeyDown(
-                        e,
-                        VIEW_MODE_IDS,
-                        mode.id,
-                        setViewMode,
-                        "cs-mode-tab"
-                      )
+                      handleTabKeyDown(e, VIEW_MODE_IDS, mode.id, setViewMode, "cs-mode-tab")
                     }
-                    className={`rounded-md px-2.5 py-1.5 text-center text-xs font-medium transition-colors sm:whitespace-nowrap sm:px-3 ${
-                      activeMode
-                        ? "bg-surface text-accent shadow-sm"
-                        : "text-ink-muted hover:text-ink"
+                    className={`relative pb-1.5 font-mono text-xs uppercase tracking-[0.12em] transition-colors ${
+                      activeMode ? "text-ink" : "text-ink-muted hover:text-ink"
                     }`}
                   >
-                    <span className="sm:hidden">{mode.shortLabel}</span>
-                    <span className="hidden sm:inline">{mode.label}</span>
+                    {mode.label}
+                    {activeMode && (
+                      <motion.span
+                        layoutId="cs-mode-rule"
+                        transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+                        className="absolute inset-x-0 bottom-0 h-[1.5px] bg-accent"
+                      />
+                    )}
                   </button>
                 );
               })}
@@ -160,79 +162,72 @@ export const CaseStudies = () => {
             role="tabpanel"
             aria-labelledby={`cs-mode-tab-${viewMode}`}
             tabIndex={0}
-            className="p-5 sm:p-7"
           >
             <AnimatePresence mode="wait">
               {viewMode === "overview" && (
                 <motion.div
                   key={`${active.id}-overview`}
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.16 }}
-                  className="space-y-6"
+                  transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+                  className="space-y-12"
                 >
-                  <div className="grid gap-3 sm:grid-cols-3">
-                    {active.outcomes.map((item) => (
-                      <div
-                        key={item.label}
-                        className="panel-subtle rounded-xl px-4 py-3.5"
-                      >
-                        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
-                          {item.label}
-                        </p>
-                        <p className="mt-1 text-sm font-semibold text-ok">
-                          {item.value}
-                        </p>
+                  {/* Open outcome strip */}
+                  <dl className="grid gap-6 rule-b pb-8 sm:grid-cols-3">
+                    {active.outcomes.map((o) => (
+                      <div key={o.label} className="space-y-1">
+                        <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
+                          {o.label}
+                        </dt>
+                        <dd className="font-serif text-2xl text-ok sm:text-[1.75rem]">
+                          {o.value}
+                        </dd>
                       </div>
                     ))}
-                  </div>
+                  </dl>
 
-                  <div className="grid gap-5 lg:grid-cols-2">
-                    <div className="space-y-4">
-                      <div className="panel-subtle rounded-xl p-5">
-                        <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-warn">
-                          Problem
-                        </h4>
-                        <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                  {/* 12-column Swiss prose grid */}
+                  <div className="grid gap-12 lg:grid-cols-12">
+                    <div className="space-y-10 lg:col-span-5">
+                      <div className="space-y-2.5">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-warn">
+                          The Problem
+                        </p>
+                        <p className="font-serif text-2xl leading-[1.3] text-ink">
                           {active.problem}
                         </p>
                       </div>
 
-                      <div
-                        className="rounded-xl border p-5"
-                        style={{
-                          backgroundColor: "var(--ok-soft)",
-                          borderColor: "var(--ok-border)"
-                        }}
-                      >
-                        <h4 className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-ok">
-                          <IconCheckCircle className="h-3.5 w-3.5" />
-                          Result
-                        </h4>
-                        <p className="mt-2 text-sm leading-relaxed text-ink">
+                      <div className="space-y-2.5 rule-t pt-6">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ok">
+                          The Result
+                        </p>
+                        <p className="text-[15px] leading-relaxed text-ink-secondary">
                           {active.result}
                         </p>
                       </div>
                     </div>
 
-                    <div className="panel-subtle rounded-xl p-5">
-                      <h4 className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+                    <div className="space-y-4 lg:col-span-7">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
                         Engineering Approach
-                      </h4>
-                      <ul className="mt-3 space-y-3">
+                      </p>
+                      <ol className="divide-y divide-rule rule-t rule-b">
                         {active.approach.map((step, i) => (
                           <li
                             key={step}
-                            className="flex items-start gap-3 text-sm leading-relaxed text-ink-secondary"
+                            className="grid gap-3 py-5 sm:grid-cols-12 sm:items-baseline"
                           >
-                            <span className="tabular-nums mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border border-hairline bg-surface font-mono text-xs font-semibold text-accent">
-                              {i + 1}
+                            <span className="tabular-nums font-mono text-xs text-accent sm:col-span-1">
+                              0{i + 1}
                             </span>
-                            <span>{step}</span>
+                            <span className="text-[15px] leading-relaxed text-ink-secondary sm:col-span-11">
+                              {step}
+                            </span>
                           </li>
                         ))}
-                      </ul>
+                      </ol>
                     </div>
                   </div>
                 </motion.div>
@@ -241,16 +236,15 @@ export const CaseStudies = () => {
               {viewMode === "architecture" && (
                 <motion.div
                   key={`${active.id}-arch`}
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.16 }}
+                  transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
                   className="space-y-4"
                 >
                   <p className="text-sm text-ink-secondary">
-                    Reference architecture illustrating the end-to-end delivery
-                    flow and trust boundaries. Automatically stacks vertically on
-                    mobile viewports.
+                    Reference schematic showing end-to-end delivery flow and
+                    environment boundaries. Automatically stacks on mobile.
                   </p>
                   <ArchitectureDiagram id={active.id} />
                 </motion.div>
@@ -259,19 +253,18 @@ export const CaseStudies = () => {
               {viewMode === "config" && currentSnippet && (
                 <motion.div
                   key={`${active.id}-config`}
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.16 }}
+                  transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
                   className="space-y-4"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-4">
                     <p className="text-sm text-ink-secondary">
-                      Sanitized reference configs matching the actual delivery
-                      pattern.
+                      Sanitized configurations aligned with the described workflow.
                     </p>
                     {active.snippets.length > 1 && (
-                      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Configuration files">
+                      <div className="flex flex-wrap gap-6" role="tablist" aria-label="Configuration files">
                         {active.snippets.map((snip, idx) => (
                           <button
                             key={snip.id}
@@ -279,19 +272,22 @@ export const CaseStudies = () => {
                             role="tab"
                             aria-selected={idx === snippetIdx}
                             onClick={() => setSnippetIdx(idx)}
-                            className={`rounded-md border px-3 py-1 font-mono text-xs transition-colors ${
+                            className={`relative pb-1 font-mono text-xs transition-colors ${
                               idx === snippetIdx
-                                ? "border-accent bg-surface-elevated text-accent"
-                                : "border-hairline bg-surface-subtle text-ink-muted hover:text-ink"
+                                ? "text-ink"
+                                : "text-ink-muted hover:text-ink"
                             }`}
                           >
                             {snip.filename}
+                            {idx === snippetIdx && (
+                              <span className="absolute inset-x-0 bottom-0 h-[1.5px] bg-accent" />
+                            )}
                           </button>
                         ))}
                       </div>
                     )}
                   </div>
-
+                  <DrawRule />
                   <CodeBlock
                     filename={currentSnippet.filename}
                     language={currentSnippet.language}
@@ -304,6 +300,6 @@ export const CaseStudies = () => {
           </div>
         </div>
       </div>
-    </Section>
+    </section>
   );
 };

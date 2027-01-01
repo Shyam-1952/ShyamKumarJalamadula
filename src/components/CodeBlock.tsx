@@ -11,7 +11,6 @@ type CodeBlockProps = {
 type TokenRule = {
   pattern: RegExp;
   colorVar: string;
-  weight?: string;
 };
 
 const KEYWORDS: Record<CodeBlockProps["language"], Set<string>> = {
@@ -181,37 +180,34 @@ export const CodeBlock = ({
   const lines = code.split("\n");
 
   return (
-    <div className="code-plate overflow-hidden rounded-xl">
-      <div className="code-plate-header flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-        <div className="flex min-w-0 items-center gap-2.5">
+    <div className="code-plate overflow-hidden">
+      <div className="code-plate-header flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+        <div className="flex min-w-0 items-center gap-3">
           <span
-            className="rounded px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wide"
-            style={{
-              backgroundColor: "rgba(91, 162, 245, 0.14)",
-              color: "#7db7f8"
-            }}
+            className="font-mono text-[10px] font-medium uppercase tracking-[0.14em]"
+            style={{ color: "#8fb4ff" }}
           >
             {language}
           </span>
-          <span className="truncate font-mono text-xs font-medium text-[#e6e8ec]">
+          <span className="truncate font-mono text-xs font-medium text-[#ebe7de]">
             {filename}
           </span>
           {label && (
-            <span className="hidden truncate font-mono text-[11px] text-[#9aa1ae] md:inline">
-              · {label}
+            <span className="hidden truncate font-mono text-[11px] text-[#a5a196] md:inline">
+              — {label}
             </span>
           )}
         </div>
         <CopyButton value={code} label={`Copy ${filename} snippet`} tone="code" />
       </div>
-      <div className="overflow-x-auto p-4">
-        <pre className="font-mono text-xs leading-6 sm:text-[13px]">
+      <div className="overflow-x-auto px-4 py-5 sm:px-5">
+        <pre className="font-mono text-xs leading-[1.65] sm:text-[13px]">
           <code>
             {lines.map((line, idx) => (
               <div key={`${idx}-${line.slice(0, 12)}`} className="flex">
                 <span
                   aria-hidden="true"
-                  className="tabular-nums mr-4 w-6 shrink-0 select-none text-right"
+                  className="tabular-nums mr-5 w-6 shrink-0 select-none text-right"
                   style={{ color: "var(--code-line)" }}
                 >
                   {idx + 1}

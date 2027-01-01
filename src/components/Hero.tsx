@@ -2,78 +2,76 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { heroMetrics, profile } from "../data/profile";
 import {
+  IconArrowRight,
   IconArrowUpRight,
-  IconCheckCircle,
   IconDownload,
   IconGitHub,
-  IconLinkedIn,
-  IconMapPin
+  IconLinkedIn
 } from "./Icons";
-import { EASE_EDITORIAL } from "./MotionPrimitives";
+import { BaselineReveal, DrawRule, EASE_OUT_EXPO } from "./MotionPrimitives";
 
-type DeliveryStage = {
+type PipelineStep = {
   id: string;
   index: string;
-  title: string;
+  label: string;
   tools: string;
-  summary: string;
-  guarantee: string;
+  detail: string;
+  outcome: string;
 };
 
-const deliveryStages: DeliveryStage[] = [
+const steps: PipelineStep[] = [
   {
     id: "source",
     index: "01",
-    title: "Source & Branching",
+    label: "Source",
     tools: "GitHub · Azure Repos",
-    summary:
-      "Pull-request workflows and branch rules trigger automated validation before code merges into main or release branches.",
-    guarantee: "Auditable change history on every release"
+    detail:
+      "Branch-protected pull requests trigger automated build, test, and security validation before code merges into release branches.",
+    outcome: "Traceable change history per commit"
   },
   {
-    id: "quality",
+    id: "verify",
     index: "02",
-    title: "Quality & Security",
+    label: "Quality & Scan",
     tools: "SonarQube · Trivy",
-    summary:
-      "Static analysis checks code quality gates while container scans catch HIGH and CRITICAL vulnerabilities prior to promotion.",
-    guarantee: "Fails fast before vulnerable images reach AKS"
+    detail:
+      "Static quality gates catch maintainability regressions while container image scanning blocks HIGH and CRITICAL vulnerabilities.",
+    outcome: "Defects halted before registry promotion"
   },
   {
     id: "iac",
     index: "03",
-    title: "Infrastructure Plan",
+    label: "Terraform Plan",
     tools: "Terraform · azurerm state",
-    summary:
-      "Modular Terraform stacks manage VNets, NSGs, Application Gateway, Load Balancers, and AKS with workspace separation.",
-    guarantee: "Reviewed tfplan artifact applied verbatim"
+    detail:
+      "Modular stacks define VNets, NSGs, Application Gateway, Load Balancers, and AKS with workspace isolation and artifact-passed plans.",
+    outcome: "Reviewed tfplan applied verbatim"
   },
   {
     id: "deploy",
     index: "04",
-    title: "Registry & AKS Rollout",
+    label: "AKS Rollout",
     tools: "Docker · ACR · Helm",
-    summary:
-      "Multi-stage container images push to Azure Container Registry using CI-managed credentials and deploy across isolated namespaces.",
-    guarantee: "Atomic Helm upgrades with readiness probes"
+    detail:
+      "Images push to Azure Container Registry via centralized CI credentials and deploy into isolated dev, stage, and prod namespaces.",
+    outcome: "Atomic Helm upgrades with health probes"
   },
   {
     id: "observe",
     index: "05",
-    title: "Observability",
+    label: "Observe",
     tools: "Prometheus · Grafana · Azure Monitor",
-    summary:
-      "Service health metrics, dashboards, and focused alert rules surface regressions quickly for reliable day-to-day support.",
-    guarantee: "Faster triage across dev, stage, and prod"
+    detail:
+      "Service telemetry, focused dashboards, and targeted alert rules keep day-to-day support proactive and incident triage fast.",
+    outcome: "End-to-end production visibility"
   }
 ];
 
 export const Hero = () => {
-  const [activeStageId, setActiveStageId] = useState<string>(deliveryStages[0].id);
-  const activeStage =
-    deliveryStages.find((s) => s.id === activeStageId) ?? deliveryStages[0];
+  const [activeId, setActiveId] = useState(steps[0].id);
+  const current = steps.find((s) => s.id === activeId) ?? steps[0];
 
-  const handleResumeAction = () => {
+  const handleResume = () => {
     if (profile.resumePdfUrl) {
       window.open(profile.resumePdfUrl, "_blank", "noopener,noreferrer");
       return;
@@ -82,203 +80,208 @@ export const Hero = () => {
   };
 
   return (
-    <section
-      id="top"
-      className="relative scroll-mt-20 pb-14 pt-10 sm:pb-20 sm:pt-14 lg:pb-24 lg:pt-16"
-    >
-      {/* Print-only ATS resume header */}
-      <div className="print-only mb-6 border-b border-hairline pb-4">
-        <h1 className="font-display text-2xl font-bold text-ink">{profile.name}</h1>
-        <p className="mt-1 text-sm font-medium text-ink-secondary">
-          {profile.roleTitle} · {profile.focusArea}
-        </p>
-        <p className="mt-1 font-mono text-xs text-ink-muted">
-          {profile.location} · {profile.email} · {profile.phone} · {profile.githubLabel}
-        </p>
-      </div>
+    <section id="top" className="relative scroll-mt-20 pb-16 pt-28 sm:pb-24 sm:pt-32 lg:pb-28 lg:pt-36">
+      <div className="editorial-container">
+        {/* Print-only ATS resume header */}
+        <div className="print-only mb-8 rule-b pb-5">
+          <h1 className="font-serif text-4xl leading-none text-ink">{profile.name}</h1>
+          <p className="mt-2 text-sm font-medium text-ink-secondary">
+            {profile.roleTitle} · {profile.focusArea}
+          </p>
+          <p className="mt-1 font-mono text-xs text-ink-muted">
+            {profile.location} · {profile.email} · {profile.phone} · {profile.githubLabel}
+          </p>
+        </div>
 
-      <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-10">
-        {/* Left: Editorial headline & value proposition */}
+        {/* Top editorial eyebrow bar */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.48, ease: EASE_EDITORIAL }}
-          className="space-y-6 lg:col-span-7"
+          transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+          className="mb-8 flex flex-wrap items-center justify-between gap-4 sm:mb-12"
         >
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="status-pill">
-              <span
-                className="h-1.5 w-1.5 rounded-full bg-ok"
-                aria-hidden="true"
-              />
+          <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
+            <span className="inline-flex items-center gap-2 text-ok">
+              <span className="h-1.5 w-1.5 rounded-full bg-ok" aria-hidden="true" />
               {profile.availability}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
-              <IconMapPin className="h-3.5 w-3.5 shrink-0" />
-              {profile.location}
-            </span>
+            <span aria-hidden="true">/</span>
+            <span>{profile.roleTitle}</span>
           </div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
+            {profile.location}
+          </p>
+        </motion.div>
 
-          <div className="space-y-4">
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-accent">
-              {profile.roleTitle} · {profile.focusArea}
-            </p>
-            <h1 className="font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-ink sm:text-5xl lg:text-[3.5rem]">
-              {profile.name}
-            </h1>
-            <p className="max-w-[34ch] font-display text-lg font-semibold leading-snug text-ink-secondary sm:text-xl">
-              {profile.headline}
-            </p>
-            <p className="max-w-[58ch] text-[15px] leading-relaxed text-ink-muted sm:text-base">
-              {profile.summary}
-            </p>
-          </div>
+        {/* Monumental Broadsheet Display Statement */}
+        <div className="space-y-8">
+          <h1 className="font-serif text-[clamp(3.1rem,9.2vw,8.25rem)] font-normal leading-[0.94] tracking-[-0.025em] text-ink">
+            <BaselineReveal immediate delay={0.04}>
+              Shyam Kumar
+            </BaselineReveal>
+            <BaselineReveal immediate delay={0.12}>
+              <span className="italic text-accent">Jalamadula</span>
+            </BaselineReveal>
+          </h1>
 
-          <div className="no-print flex flex-wrap items-center gap-3 pt-1">
-            <a href="#case-studies" className="btn-primary">
-              <span>View Case Studies</span>
-              <IconArrowUpRight className="h-4 w-4" />
-            </a>
-
-            <button
-              type="button"
-              onClick={handleResumeAction}
-              className="btn-secondary"
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.22, ease: EASE_OUT_EXPO }}
+              className="max-w-[44ch] font-serif text-[clamp(1.5rem,2.7vw,2.2rem)] leading-[1.2] tracking-[-0.01em] text-ink-secondary lg:col-span-7"
             >
-              <IconDownload className="h-4 w-4" />
-              <span>{profile.resumePdfUrl ? "Download CV" : "Print / Save CV"}</span>
-            </button>
+              Building <span className="italic text-ink">dependable</span> Azure
+              infrastructure, automated CI/CD pipelines, and observable AKS
+              platforms.
+            </motion.p>
 
-            <a
-              href={profile.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Visit GitHub profile"
-              title="GitHub"
-              className="btn-secondary h-[42px] w-[42px] px-0"
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.28, ease: EASE_OUT_EXPO }}
+              className="no-print flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end"
             >
-              <IconGitHub className="h-4 w-4" />
-            </a>
+              <a href="#projects" className="cta-solid">
+                <span>Selected Work</span>
+                <IconArrowRight className="h-4 w-4" />
+              </a>
 
-            {profile.linkedinUrl && (
+              <button
+                type="button"
+                onClick={handleResume}
+                className="cta-outline"
+              >
+                <IconDownload className="h-4 w-4" />
+                <span>{profile.resumePdfUrl ? "Download CV" : "Save CV"}</span>
+              </button>
+
               <a
-                href={profile.linkedinUrl}
+                href={profile.githubUrl}
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Visit LinkedIn profile"
-                title="LinkedIn"
-                className="btn-secondary h-[42px] w-[42px] px-0"
+                aria-label="GitHub profile"
+                title="GitHub"
+                className="inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-rule-strong text-ink transition-colors hover:border-ink hover:bg-ink hover:text-canvas"
               >
-                <IconLinkedIn className="h-4 w-4" />
+                <IconGitHub className="h-4 w-4" />
               </a>
-            )}
-          </div>
-        </motion.div>
 
-        {/* Right: Honest Interactive Delivery Blueprint */}
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.08, ease: EASE_EDITORIAL }}
-          className="no-print lg:col-span-5"
-        >
-          <div className="panel overflow-hidden rounded-2xl">
-            <div className="flex items-center justify-between border-b border-hairline bg-surface-subtle px-5 py-3.5">
-              <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
-                  Delivery Blueprint
-                </p>
-                <p className="text-xs font-medium text-ink">
-                  Production Azure &amp; AKS Workflow
-                </p>
-              </div>
-              <span className="font-mono text-[11px] text-ink-muted">
-                Click stage
-              </span>
-            </div>
-
-            <div className="divide-y divide-hairline" role="listbox" aria-label="Delivery workflow stages">
-              {deliveryStages.map((stage) => {
-                const selected = stage.id === activeStageId;
-                return (
-                  <button
-                    key={stage.id}
-                    type="button"
-                    role="option"
-                    aria-selected={selected}
-                    onClick={() => setActiveStageId(stage.id)}
-                    className={`flex w-full items-center justify-between gap-3 px-5 py-3 text-left transition-colors ${
-                      selected
-                        ? "bg-surface-elevated text-ink"
-                        : "bg-transparent text-ink-secondary hover:bg-surface-subtle hover:text-ink"
-                    }`}
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span
-                        className={`tabular-nums font-mono text-xs font-medium ${
-                          selected ? "text-accent" : "text-ink-muted"
-                        }`}
-                      >
-                        {stage.index}
-                      </span>
-                      <span className="truncate text-sm font-medium">
-                        {stage.title}
-                      </span>
-                    </div>
-                    <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full transition-colors ${
-                        selected ? "bg-accent" : "bg-hairline-strong"
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="border-t border-hairline bg-surface-subtle p-5">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeStage.id}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.16 }}
-                  className="space-y-2.5"
+              {profile.linkedinUrl && (
+                <a
+                  href={profile.linkedinUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="LinkedIn profile"
+                  title="LinkedIn"
+                  className="inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-rule-strong text-ink transition-colors hover:border-ink hover:bg-ink hover:text-canvas"
                 >
-                  <p className="font-mono text-xs font-medium text-accent">
-                    {activeStage.tools}
-                  </p>
-                  <p className="text-sm leading-relaxed text-ink-secondary">
-                    {activeStage.summary}
-                  </p>
-                  <p className="inline-flex items-center gap-1.5 font-mono text-xs text-ok">
-                    <IconCheckCircle className="h-3.5 w-3.5 shrink-0" />
-                    <span>{activeStage.guarantee}</span>
-                  </p>
-                </motion.div>
-              </AnimatePresence>
-            </div>
+                  <IconLinkedIn className="h-4 w-4" />
+                </a>
+              )}
+            </motion.div>
           </div>
-        </motion.div>
-      </div>
+        </div>
 
-      {/* Metrics Hairline Strip — no flash-to-zero animation, no fake tenure */}
-      <dl className="mt-14 grid gap-6 border-t border-hairline pt-8 sm:grid-cols-3 lg:mt-16">
-        {heroMetrics.map((metric) => (
-          <div key={metric.label} className="space-y-1">
-            <dd className="tabular-nums font-display text-3xl font-extrabold tracking-tight text-ink sm:text-[2.25rem]">
-              {metric.value}
-            </dd>
-            <dt className="text-sm font-semibold text-ink-secondary">
-              {metric.label}
-            </dt>
-            <p className="text-xs leading-relaxed text-ink-muted">
-              {metric.detail}
+        {/* Hairline Colophon Metrics Strip */}
+        <DrawRule className="mt-14 sm:mt-16" delay={0.1} />
+
+        <dl className="grid gap-8 py-8 sm:grid-cols-3 lg:gap-12 lg:py-10">
+          {heroMetrics.map((m, idx) => (
+            <motion.div
+              key={m.label}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.26 + idx * 0.06, ease: EASE_OUT_EXPO }}
+              className="space-y-1.5"
+            >
+              <dd className="tabular-nums font-serif text-4xl leading-none tracking-[-0.02em] text-ink sm:text-[3.25rem]">
+                {m.value}
+              </dd>
+              <dt className="pt-1 text-sm font-semibold text-ink">
+                {m.label}
+              </dt>
+              <p className="max-w-[34ch] text-xs leading-relaxed text-ink-muted">
+                {m.detail}
+              </p>
+            </motion.div>
+          ))}
+        </dl>
+
+        {/* Signature Borderless Delivery Architecture Rail */}
+        <DrawRule delay={0.15} />
+
+        <div className="no-print pt-8 sm:pt-10">
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
+              Production Delivery System — Select a stage
             </p>
+            <a href="#case-studies" className="link-underline font-mono text-xs">
+              <span>Read case studies</span>
+              <IconArrowUpRight className="h-3.5 w-3.5" />
+            </a>
           </div>
-        ))}
-      </dl>
+
+          <div
+            role="tablist"
+            aria-label="Production delivery pipeline stages"
+            className="grid grid-cols-2 rule-b sm:grid-cols-5"
+          >
+            {steps.map((step) => {
+              const selected = step.id === activeId;
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveId(step.id)}
+                  className={`relative flex flex-col items-start gap-1 py-4 pr-4 text-left transition-colors ${
+                    selected ? "text-ink" : "text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  <span className="tabular-nums font-mono text-[11px]">
+                    {step.index}
+                  </span>
+                  <span className="text-sm font-semibold tracking-[-0.01em]">
+                    {step.label}
+                  </span>
+                  {selected && (
+                    <motion.span
+                      layoutId="hero-stage-rule"
+                      transition={{ duration: 0.3, ease: EASE_OUT_EXPO }}
+                      className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-accent"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="min-h-[84px] pt-6">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={current.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                className="grid gap-4 lg:grid-cols-12 lg:items-baseline"
+              >
+                <p className="font-mono text-xs font-medium text-accent lg:col-span-3">
+                  {current.tools}
+                </p>
+                <p className="max-w-[62ch] text-sm leading-relaxed text-ink-secondary lg:col-span-6">
+                  {current.detail}
+                </p>
+                <p className="font-mono text-xs text-ok lg:col-span-3 lg:text-right">
+                  {current.outcome}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
     </section>
   );
 };

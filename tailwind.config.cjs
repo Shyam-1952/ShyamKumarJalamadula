@@ -9,9 +9,8 @@ module.exports = {
         "canvas-alt": "var(--bg-alt)",
         surface: "var(--surface)",
         "surface-elevated": "var(--surface-elevated)",
-        "surface-subtle": "var(--surface-subtle)",
-        hairline: "var(--border)",
-        "hairline-strong": "var(--border-strong)",
+        rule: "var(--rule)",
+        "rule-strong": "var(--rule-strong)",
         ink: "var(--ink)",
         "ink-secondary": "var(--ink-secondary)",
         "ink-muted": "var(--ink-muted)",
@@ -22,15 +21,14 @@ module.exports = {
         warn: "var(--warn)"
       },
       fontFamily: {
-        display: [
-          '"Plus Jakarta Sans"',
-          "Inter",
-          "system-ui",
-          "-apple-system",
-          "sans-serif"
+        serif: [
+          '"Instrument Serif"',
+          "Georgia",
+          '"Times New Roman"',
+          "serif"
         ],
         sans: [
-          "Inter",
+          '"Plus Jakarta Sans"',
           "system-ui",
           "-apple-system",
           "BlinkMacSystemFont",

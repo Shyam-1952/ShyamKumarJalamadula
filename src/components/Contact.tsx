@@ -2,17 +2,8 @@ import { useState, type FormEvent } from "react";
 import { profile } from "../data/profile";
 import { copyToClipboard } from "../utils/clipboard";
 import { CopyButton } from "./CopyButton";
-import {
-  IconArrowUpRight,
-  IconCheck,
-  IconCopy,
-  IconGitHub,
-  IconLinkedIn,
-  IconMail,
-  IconMapPin,
-  IconPhone
-} from "./Icons";
-import { Section } from "./Section";
+import { IconArrowUpRight, IconCheck } from "./Icons";
+import { DrawRule } from "./MotionPrimitives";
 
 const DEFAULT_SUBJECT = `Opportunity · ${profile.focusArea}`;
 
@@ -56,7 +47,7 @@ export const Contact = () => {
       su.trim() || DEFAULT_SUBJECT
     )}&body=${encodeURIComponent(body)}`;
 
-  const validateForm = () => {
+  const validate = () => {
     if (
       senderEmail.trim() &&
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail.trim())
@@ -79,9 +70,8 @@ export const Contact = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!validateForm()) return;
+    if (!validate()) return;
 
-    // Optional live backend endpoint (e.g., Formspree / Web3Forms)
     if (profile.formEndpoint) {
       setSubmitting(true);
       setFeedback(null);
@@ -111,7 +101,7 @@ export const Contact = () => {
       } catch {
         setFeedback({
           type: "error",
-          text: `Could not send automatically. Please email ${profile.email} directly.`
+          text: `Could not send automatically. Email ${profile.email} directly.`
         });
       } finally {
         setSubmitting(false);
@@ -123,25 +113,25 @@ export const Contact = () => {
     if (opened) {
       setFeedback({
         type: "success",
-        text: "Opened a pre-filled Gmail compose tab—review and click Send there."
+        text: "Opened a pre-filled Gmail compose tab—review and press Send there."
       });
     } else {
       window.location.href = getMailtoUrl();
       setFeedback({
         type: "success",
-        text: "Popup blocked—opening your default mail app with the draft."
+        text: "Popup blocked—opening your default email client instead."
       });
     }
   };
 
-  const handleOpenOutlook = () => {
-    if (!validateForm()) return;
+  const handleOutlook = () => {
+    if (!validate()) return;
     const opened = window.open(getOutlookUrl(), "_blank", "noopener,noreferrer");
     setFeedback(
       opened
         ? {
             type: "success",
-            text: "Opened a pre-filled Outlook compose tab—review and click Send there."
+            text: "Opened a pre-filled Outlook compose tab—review and press Send there."
           }
         : {
             type: "error",
@@ -161,265 +151,274 @@ export const Contact = () => {
     setFeedback(
       ok
         ? { type: "success", text: "Message draft copied to clipboard." }
-        : {
-            type: "error",
-            text: `Could not copy automatically. Email: ${profile.email}`
-          }
+        : { type: "error", text: `Could not copy. Email: ${profile.email}` }
     );
   };
 
-  const inputClass =
-    "w-full rounded-lg border border-hairline bg-surface-subtle px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-accent focus:outline-none";
+  const fieldClass =
+    "w-full border-0 border-b border-rule-strong bg-transparent px-0 py-3 text-[15px] text-ink placeholder:text-ink-muted transition-colors focus:border-accent focus:outline-none";
 
   return (
-    <Section
+    <section
       id="contact"
-      index="06"
-      eyebrow="Contact"
-      title="Get in touch"
-      description="Open to software support, Azure infrastructure, DevOps, and platform engineering roles."
+      aria-labelledby="contact-heading"
+      className="scroll-mt-20 bg-canvas py-24 sm:py-28 lg:py-36"
     >
-      <div className="grid items-start gap-6 lg:grid-cols-12">
-        {/* Email composer / direct form */}
-        <form
-          onSubmit={handleSubmit}
-          className="no-print panel space-y-4 rounded-2xl p-6 sm:p-8 lg:col-span-7"
-          noValidate
-        >
-          <div className="space-y-1">
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
-              Compose Message
-            </p>
-            <p className="text-sm leading-relaxed text-ink-secondary">
-              {profile.formEndpoint
-                ? "Send a note directly from this form or use one of the direct channels."
-                : "Draft your message below and open it pre-filled in Gmail, Outlook, or your default email client."}
-            </p>
-          </div>
+      <div className="editorial-container space-y-14 sm:space-y-20">
+        {/* Monumental invitation */}
+        <div className="space-y-5">
+          <p className="tabular-nums font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
+            06 — Inquiry
+          </p>
+          <h2
+            id="contact-heading"
+            className="balance-text max-w-[16ch] font-serif text-[clamp(2.85rem,6.8vw,6rem)] font-normal leading-[0.98] tracking-[-0.025em] text-ink"
+          >
+            Let’s build something <span className="italic text-accent">dependable.</span>
+          </h2>
+        </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
+        <DrawRule />
+
+        <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
+          {/* Open underline editorial form */}
+          <form
+            onSubmit={handleSubmit}
+            className="no-print space-y-8 lg:col-span-7"
+            noValidate
+          >
+            <p className="max-w-[52ch] text-sm leading-relaxed text-ink-secondary">
+              {profile.formEndpoint
+                ? "Send a message directly using the form below."
+                : "Draft your note below and launch it pre-filled in Gmail, Outlook, or your default email client."}
+            </p>
+
+            <div className="grid gap-8 sm:grid-cols-2">
+              <div className="space-y-1">
+                <label
+                  htmlFor="contact-name"
+                  className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted"
+                >
+                  Name
+                </label>
+                <input
+                  id="contact-name"
+                  type="text"
+                  autoComplete="name"
+                  value={senderName}
+                  onChange={(e) => setSenderName(e.target.value)}
+                  placeholder="Your name"
+                  className={fieldClass}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="contact-email"
+                  className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted"
+                >
+                  Email
+                </label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  autoComplete="email"
+                  value={senderEmail}
+                  onChange={(e) => {
+                    setSenderEmail(e.target.value);
+                    if (feedback) setFeedback(null);
+                  }}
+                  placeholder="you@company.com"
+                  className={fieldClass}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1">
               <label
-                htmlFor="contact-name"
-                className="block font-mono text-xs text-ink-secondary"
+                htmlFor="contact-subject"
+                className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted"
               >
-                Name
+                Subject
               </label>
               <input
-                id="contact-name"
+                id="contact-subject"
                 type="text"
-                autoComplete="name"
-                value={senderName}
-                onChange={(e) => setSenderName(e.target.value)}
-                placeholder="Recruiter or hiring manager"
-                className={inputClass}
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                className={fieldClass}
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <label
-                htmlFor="contact-email"
-                className="block font-mono text-xs text-ink-secondary"
+                htmlFor="contact-message"
+                className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted"
               >
-                Email
+                Message
               </label>
-              <input
-                id="contact-email"
-                type="email"
-                autoComplete="email"
-                value={senderEmail}
+              <textarea
+                id="contact-message"
+                rows={4}
+                value={message}
                 onChange={(e) => {
-                  setSenderEmail(e.target.value);
+                  setMessage(e.target.value);
                   if (feedback) setFeedback(null);
                 }}
-                placeholder="you@company.com"
-                className={inputClass}
+                placeholder={`Hi ${profile.name}, we’d love to discuss a role...`}
+                className={`${fieldClass} resize-y`}
               />
             </div>
-          </div>
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="contact-subject"
-              className="block font-mono text-xs text-ink-secondary"
-            >
-              Subject
-            </label>
-            <input
-              id="contact-subject"
-              type="text"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              className={inputClass}
-            />
-          </div>
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="cta-solid disabled:opacity-60"
+              >
+                <span>
+                  {profile.formEndpoint
+                    ? submitting
+                      ? "Sending..."
+                      : "Send Message"
+                    : "Open in Gmail"}
+                </span>
+                {!profile.formEndpoint && <IconArrowUpRight className="h-4 w-4" />}
+              </button>
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="contact-message"
-              className="block font-mono text-xs text-ink-secondary"
-            >
-              Message
-            </label>
-            <textarea
-              id="contact-message"
-              rows={4}
-              value={message}
-              onChange={(e) => {
-                setMessage(e.target.value);
-                if (feedback) setFeedback(null);
-              }}
-              placeholder={`Hi ${profile.name}, we'd like to discuss a role with you...`}
-              className={`${inputClass} resize-y`}
-            />
-          </div>
+              {!profile.formEndpoint && (
+                <button
+                  type="button"
+                  onClick={handleOutlook}
+                  className="cta-outline"
+                >
+                  <span>Outlook</span>
+                  <IconArrowUpRight className="h-3.5 w-3.5" />
+                </button>
+              )}
 
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="btn-primary disabled:opacity-60"
-            >
-              <IconMail className="h-4 w-4" />
-              <span>
-                {profile.formEndpoint
-                  ? submitting
-                    ? "Sending..."
-                    : "Send Message"
-                  : "Open in Gmail"}
-              </span>
-              {!profile.formEndpoint && <IconArrowUpRight className="h-4 w-4" />}
-            </button>
+              <a href={getMailtoUrl()} className="link-underline text-xs">
+                Mail app
+              </a>
 
-            {!profile.formEndpoint && (
               <button
                 type="button"
-                onClick={handleOpenOutlook}
-                className="btn-secondary"
+                onClick={handleCopyDraft}
+                className="link-underline text-xs"
               >
-                <span>Outlook</span>
-                <IconArrowUpRight className="h-3.5 w-3.5" />
+                Copy draft
               </button>
+            </div>
+
+            {feedback && (
+              <p
+                role="status"
+                aria-live="polite"
+                className={`inline-flex items-center gap-2 font-mono text-xs ${
+                  feedback.type === "error" ? "text-warn" : "text-ok"
+                }`}
+              >
+                {feedback.type === "success" && (
+                  <IconCheck className="h-3.5 w-3.5 shrink-0" />
+                )}
+                <span>{feedback.text}</span>
+              </p>
             )}
+          </form>
 
-            <a href={getMailtoUrl()} className="btn-secondary">
-              <span>Mail App</span>
-            </a>
+          {/* Direct contact ruled ledger */}
+          <dl className="divide-y divide-rule rule-t rule-b self-start lg:col-span-5">
+            <div className="flex items-center justify-between gap-4 py-6">
+              <div className="min-w-0 space-y-1">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
+                  Email
+                </dt>
+                <dd className="truncate">
+                  <a
+                    href={`mailto:${profile.email}`}
+                    className="font-serif text-2xl text-ink transition-colors hover:text-accent"
+                  >
+                    {profile.email}
+                  </a>
+                </dd>
+              </div>
+              <CopyButton value={profile.email} label="Copy email address" />
+            </div>
 
-            <button
-              type="button"
-              onClick={handleCopyDraft}
-              className="btn-secondary"
-            >
-              <IconCopy className="h-4 w-4" />
-              <span>Copy draft</span>
-            </button>
-          </div>
+            <div className="flex items-center justify-between gap-4 py-6">
+              <div className="min-w-0 space-y-1">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
+                  Phone
+                </dt>
+                <dd>
+                  <a
+                    href={`tel:${profile.phone.replace(/\s+/g, "")}`}
+                    className="tabular-nums font-serif text-2xl text-ink transition-colors hover:text-accent"
+                  >
+                    {profile.phone}
+                  </a>
+                </dd>
+              </div>
+              <CopyButton value={profile.phone} label="Copy phone number" />
+            </div>
 
-          {feedback && (
-            <p
-              role="status"
-              aria-live="polite"
-              className={`inline-flex items-center gap-2 text-xs font-medium ${
-                feedback.type === "error" ? "text-warn" : "text-ok"
-              }`}
-            >
-              {feedback.type === "success" && (
-                <IconCheck className="h-3.5 w-3.5 shrink-0" />
-              )}
-              <span>{feedback.text}</span>
-            </p>
-          )}
-        </form>
-
-        {/* Direct contact ledger */}
-        <div className="panel space-y-4 rounded-2xl p-6 sm:p-8 lg:col-span-5">
-          <div className="space-y-1">
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
-              Direct Channels
-            </p>
-            <p className="inline-flex items-center gap-1.5 text-sm text-ink-secondary">
-              <IconMapPin className="h-4 w-4 shrink-0 text-accent" />
-              <span>{profile.location}</span>
-            </p>
-            <p className="text-xs text-ink-muted">
-              Work modes: {profile.workModes} · {profile.availability}
-            </p>
-          </div>
-
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface-subtle p-4">
-            <div className="flex min-w-0 items-center gap-3">
-              <IconMail className="h-4 w-4 shrink-0 text-accent" />
-              <div className="min-w-0">
-                <p className="font-mono text-[11px] text-ink-muted">Email</p>
-                <a
-                  href={`mailto:${profile.email}`}
-                  className="block truncate text-sm font-medium text-ink hover:text-accent"
-                >
-                  {profile.email}
-                </a>
+            <div className="flex items-center justify-between gap-4 py-6">
+              <div className="min-w-0 space-y-1">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
+                  GitHub
+                </dt>
+                <dd>
+                  <a
+                    href={profile.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 font-serif text-2xl text-ink transition-colors hover:text-accent"
+                  >
+                    <span>{profile.githubLabel}</span>
+                    <IconArrowUpRight className="h-4 w-4 shrink-0" />
+                  </a>
+                </dd>
               </div>
             </div>
-            <CopyButton value={profile.email} label="Copy email address" />
-          </div>
 
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface-subtle p-4">
-            <div className="flex min-w-0 items-center gap-3">
-              <IconPhone className="h-4 w-4 shrink-0 text-ok" />
-              <div className="min-w-0">
-                <p className="font-mono text-[11px] text-ink-muted">Phone</p>
-                <a
-                  href={`tel:${profile.phone.replace(/\s+/g, "")}`}
-                  className="tabular-nums block truncate text-sm font-medium text-ink hover:text-ok"
-                >
-                  {profile.phone}
-                </a>
-              </div>
-            </div>
-            <CopyButton value={profile.phone} label="Copy phone number" />
-          </div>
-
-          <a
-            href={profile.githubUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface-subtle p-4 transition-colors hover:border-hairline-strong"
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <IconGitHub className="h-4 w-4 shrink-0 text-ink" />
-              <div className="min-w-0">
-                <p className="font-mono text-[11px] text-ink-muted">GitHub</p>
-                <p className="truncate text-sm font-medium text-accent">
-                  {profile.githubLabel}
-                </p>
-              </div>
-            </div>
-            <IconArrowUpRight className="h-4 w-4 shrink-0 text-ink-muted" />
-          </a>
-
-          {profile.linkedinUrl && (
-            <a
-              href={profile.linkedinUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface-subtle p-4 transition-colors hover:border-hairline-strong"
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <IconLinkedIn className="h-4 w-4 shrink-0 text-accent" />
-                <div className="min-w-0">
-                  <p className="font-mono text-[11px] text-ink-muted">
+            {profile.linkedinUrl && (
+              <div className="flex items-center justify-between gap-4 py-6">
+                <div className="min-w-0 space-y-1">
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
                     LinkedIn
-                  </p>
-                  <p className="truncate text-sm font-medium text-accent">
-                    {profile.linkedinLabel || "Connect on LinkedIn"}
-                  </p>
+                  </dt>
+                  <dd>
+                    <a
+                      href={profile.linkedinUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 font-serif text-2xl text-ink transition-colors hover:text-accent"
+                    >
+                      <span>{profile.linkedinLabel || "Connect"}</span>
+                      <IconArrowUpRight className="h-4 w-4 shrink-0" />
+                    </a>
+                  </dd>
                 </div>
               </div>
-              <IconArrowUpRight className="h-4 w-4 shrink-0 text-ink-muted" />
-            </a>
-          )}
+            )}
+
+            <div className="grid grid-cols-2 gap-4 py-6">
+              <div className="space-y-1">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
+                  Location
+                </dt>
+                <dd className="text-sm font-medium text-ink">{profile.location}</dd>
+              </div>
+              <div className="space-y-1">
+                <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
+                  Availability
+                </dt>
+                <dd className="text-sm font-medium text-ok">{profile.availability}</dd>
+              </div>
+            </div>
+          </dl>
         </div>
       </div>
-    </Section>
+    </section>
   );
 };

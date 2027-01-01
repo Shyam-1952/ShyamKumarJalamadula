@@ -30,7 +30,7 @@ const NodeBox = ({
       ? "var(--accent)"
       : tone === "ok"
         ? "var(--ok)"
-        : "var(--border-strong)";
+        : "var(--rule-strong)";
   const fill =
     tone === "accent"
       ? "var(--accent-soft)"
@@ -40,24 +40,14 @@ const NodeBox = ({
 
   return (
     <g>
-      <rect
-        x={x}
-        y={y}
-        width={w}
-        height={h}
-        rx="10"
-        fill={fill}
-        stroke={stroke}
-        strokeWidth="1.25"
-      />
+      <rect x={x} y={y} width={w} height={h} fill={fill} stroke={stroke} strokeWidth="1.2" />
       <text
         x={x + w / 2}
         y={y + h / 2 - 4}
         textAnchor="middle"
         fill="var(--ink)"
-        fontSize="12.5"
-        fontWeight="600"
-        fontFamily="Inter, system-ui, sans-serif"
+        fontSize="13.5"
+        fontFamily="'Instrument Serif', Georgia, serif"
       >
         {title}
       </text>
@@ -66,7 +56,7 @@ const NodeBox = ({
         y={y + h / 2 + 13}
         textAnchor="middle"
         fill="var(--ink-muted)"
-        fontSize="10.5"
+        fontSize="9.5"
         fontFamily="'JetBrains Mono', ui-monospace, monospace"
       >
         {sub}
@@ -82,35 +72,29 @@ const MobileFlow = ({
   steps: MobileStep[];
   footerNote: string;
 }) => (
-  <div className="space-y-2 sm:hidden" role="list" aria-label="Architecture flow">
-    {steps.map((step, i) => {
-      const style =
-        step.tone === "accent"
-          ? { borderColor: "var(--accent-border)", backgroundColor: "var(--accent-soft)" }
-          : step.tone === "ok"
-            ? { borderColor: "var(--ok-border)", backgroundColor: "var(--ok-soft)" }
-            : { borderColor: "var(--border)", backgroundColor: "var(--surface)" };
-
-      return (
-        <div key={step.title} role="listitem">
-          <div className="rounded-xl border px-4 py-3" style={style}>
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-semibold text-ink">{step.title}</p>
-              <span className="tabular-nums font-mono text-xs text-ink-muted">
-                0{i + 1}
-              </span>
-            </div>
-            <p className="mt-0.5 font-mono text-xs text-ink-secondary">{step.sub}</p>
-          </div>
-          {i < steps.length - 1 && (
-            <div className="flex justify-center py-1" aria-hidden="true">
-              <span className="h-4 w-px bg-hairline-strong" />
-            </div>
-          )}
+  <div className="divide-y divide-rule rule-t rule-b sm:hidden" role="list" aria-label="Architecture flow">
+    {steps.map((step, i) => (
+      <div key={step.title} role="listitem" className="flex items-baseline gap-4 py-4">
+        <span
+          className="tabular-nums font-mono text-xs"
+          style={{
+            color:
+              step.tone === "accent"
+                ? "var(--accent)"
+                : step.tone === "ok"
+                  ? "var(--ok)"
+                  : "var(--ink-muted)"
+          }}
+        >
+          0{i + 1}
+        </span>
+        <div>
+          <p className="font-serif text-xl leading-tight text-ink">{step.title}</p>
+          <p className="mt-0.5 font-mono text-xs text-ink-muted">{step.sub}</p>
         </div>
-      );
-    })}
-    <p className="pt-2 font-mono text-xs text-ok">{footerNote}</p>
+      </div>
+    ))}
+    <p className="py-4 font-mono text-xs text-ok">{footerNote}</p>
   </div>
 );
 
@@ -153,7 +137,7 @@ export const ArchitectureDiagram = ({ id }: DiagramProps) => {
     ];
 
     return (
-      <div className="panel-subtle rounded-xl p-4 sm:p-6">
+      <div className="drafting-plate p-5 sm:p-8 lg:p-10">
         <MobileFlow
           steps={mobileSteps}
           footerNote="↺ Telemetry & alerts stream continuously back from AKS."
@@ -175,11 +159,11 @@ export const ArchitectureDiagram = ({ id }: DiagramProps) => {
             </desc>
             <DiagramMarkers prefix="diag-jenkins" />
 
-            <line x1="136" y1="68" x2="178" y2="68" stroke="var(--accent)" strokeWidth="1.5" markerEnd="url(#diag-jenkins-accent)" />
-            <line x1="316" y1="68" x2="358" y2="68" stroke="var(--accent)" strokeWidth="1.5" markerEnd="url(#diag-jenkins-accent)" />
-            <line x1="496" y1="68" x2="538" y2="68" stroke="var(--accent)" strokeWidth="1.5" markerEnd="url(#diag-jenkins-accent)" />
-            <path d="M 666 68 L 692 68 L 692 174 L 660 174" fill="none" stroke="var(--ok)" strokeWidth="1.5" markerEnd="url(#diag-jenkins-ok)" />
-            <line x1="412" y1="176" x2="302" y2="176" stroke="var(--ok)" strokeWidth="1.5" markerEnd="url(#diag-jenkins-ok)" />
+            <line x1="136" y1="68" x2="178" y2="68" stroke="var(--accent)" strokeWidth="1.4" markerEnd="url(#diag-jenkins-accent)" />
+            <line x1="316" y1="68" x2="358" y2="68" stroke="var(--accent)" strokeWidth="1.4" markerEnd="url(#diag-jenkins-accent)" />
+            <line x1="496" y1="68" x2="538" y2="68" stroke="var(--accent)" strokeWidth="1.4" markerEnd="url(#diag-jenkins-accent)" />
+            <path d="M 666 68 L 694 68 L 694 176 L 660 176" fill="none" stroke="var(--ok)" strokeWidth="1.4" markerEnd="url(#diag-jenkins-ok)" />
+            <line x1="412" y1="176" x2="304" y2="176" stroke="var(--ok)" strokeWidth="1.4" markerEnd="url(#diag-jenkins-ok)" />
 
             <NodeBox x={16} y={36} w={120} h={64} title="GitHub" sub="PR / main push" />
             <NodeBox x={182} y={36} w={134} h={64} title="Jenkins CI" sub="build + unit test" tone="accent" />
@@ -191,53 +175,43 @@ export const ArchitectureDiagram = ({ id }: DiagramProps) => {
               y="136"
               width="244"
               height="80"
-              rx="12"
               fill="var(--surface)"
               stroke="var(--ok)"
-              strokeOpacity="0.65"
-              strokeDasharray="5 4"
+              strokeDasharray="4 3"
             />
             <text
               x="426"
               y="155"
               fill="var(--ok)"
-              fontSize="10"
-              fontWeight="600"
+              fontSize="9.5"
               fontFamily="'JetBrains Mono', ui-monospace, monospace"
+              letterSpacing="1.2"
             >
-              AKS CLUSTER · HELM NAMESPACES
+              AKS · HELM NAMESPACES
             </text>
-            <rect x="424" y="166" width="68" height="36" rx="7" fill="var(--surface-subtle)" stroke="var(--border)" />
-            <text x="458" y="188" textAnchor="middle" fill="var(--ink)" fontSize="11" fontFamily="'JetBrains Mono', ui-monospace, monospace">
+            <rect x="424" y="166" width="68" height="36" fill="var(--bg)" stroke="var(--rule)" />
+            <text x="458" y="188" textAnchor="middle" fill="var(--ink-secondary)" fontSize="10.5" fontFamily="'JetBrains Mono', monospace">
               dev
             </text>
-            <rect x="500" y="166" width="68" height="36" rx="7" fill="var(--surface-subtle)" stroke="var(--border)" />
-            <text x="534" y="188" textAnchor="middle" fill="var(--ink)" fontSize="11" fontFamily="'JetBrains Mono', ui-monospace, monospace">
+            <rect x="500" y="166" width="68" height="36" fill="var(--bg)" stroke="var(--rule)" />
+            <text x="534" y="188" textAnchor="middle" fill="var(--ink-secondary)" fontSize="10.5" fontFamily="'JetBrains Mono', monospace">
               stage
             </text>
-            <rect x="576" y="166" width="68" height="36" rx="7" fill="var(--ok-soft)" stroke="var(--ok)" strokeOpacity="0.7" />
-            <text x="610" y="188" textAnchor="middle" fill="var(--ok)" fontSize="11" fontWeight="600" fontFamily="'JetBrains Mono', ui-monospace, monospace">
+            <rect x="576" y="166" width="68" height="36" fill="var(--ok-soft)" stroke="var(--ok)" />
+            <text x="610" y="188" textAnchor="middle" fill="var(--ok)" fontSize="10.5" fontWeight="600" fontFamily="'JetBrains Mono', monospace">
               prod
             </text>
 
             <NodeBox
               x={16}
               y={144}
-              w={282}
+              w={284}
               h={64}
               title="Prometheus · Grafana · Azure Monitor"
               sub="metrics · dashboards · alerts"
               tone="ok"
             />
-
-            <text
-              x="356"
-              y="167"
-              textAnchor="middle"
-              fill="var(--ink-muted)"
-              fontSize="10"
-              fontFamily="'JetBrains Mono', ui-monospace, monospace"
-            >
+            <text x="357" y="167" textAnchor="middle" fill="var(--ink-muted)" fontSize="9.5" fontFamily="'JetBrains Mono', monospace">
               telemetry
             </text>
           </svg>
@@ -256,7 +230,7 @@ export const ArchitectureDiagram = ({ id }: DiagramProps) => {
   ];
 
   return (
-    <div className="panel-subtle rounded-xl p-4 sm:p-6">
+    <div className="drafting-plate p-5 sm:p-8 lg:p-10">
       <MobileFlow
         steps={tfMobileSteps}
         footerNote="✓ The exact reviewed tfplan artifact promotes behind manual approval."
@@ -279,12 +253,12 @@ export const ArchitectureDiagram = ({ id }: DiagramProps) => {
           </desc>
           <DiagramMarkers prefix="diag-tf" />
 
-          <line x1="158" y1="68" x2="196" y2="68" stroke="var(--accent)" strokeWidth="1.5" markerEnd="url(#diag-tf-accent)" />
-          <line x1="364" y1="68" x2="396" y2="68" stroke="var(--accent)" strokeWidth="1.5" markerEnd="url(#diag-tf-accent)" />
-          <line x1="560" y1="68" x2="598" y2="68" stroke="var(--ok)" strokeWidth="1.5" markerEnd="url(#diag-tf-ok)" />
+          <line x1="158" y1="68" x2="196" y2="68" stroke="var(--accent)" strokeWidth="1.4" markerEnd="url(#diag-tf-accent)" />
+          <line x1="364" y1="68" x2="396" y2="68" stroke="var(--accent)" strokeWidth="1.4" markerEnd="url(#diag-tf-accent)" />
+          <line x1="560" y1="68" x2="598" y2="68" stroke="var(--ok)" strokeWidth="1.4" markerEnd="url(#diag-tf-ok)" />
 
-          <path d="M 695 100 L 695 126 L 220 126 L 220 144" stroke="var(--accent)" strokeWidth="1.5" fill="none" markerEnd="url(#diag-tf-accent)" />
-          <path d="M 695 100 L 695 126 L 596 126 L 596 144" stroke="var(--ok)" strokeWidth="1.5" fill="none" markerEnd="url(#diag-tf-ok)" />
+          <path d="M 695 100 L 695 126 L 220 126 L 220 144" stroke="var(--accent)" strokeWidth="1.4" fill="none" markerEnd="url(#diag-tf-accent)" />
+          <path d="M 695 100 L 695 126 L 596 126 L 596 144" stroke="var(--ok)" strokeWidth="1.4" fill="none" markerEnd="url(#diag-tf-ok)" />
 
           <NodeBox x={16} y={36} w={142} h={64} title="Azure DevOps" sub="YAML trigger" />
           <NodeBox x={200} y={36} w={164} h={64} title="Terraform Plan" sub="init + tfplan artifact" tone="accent" />

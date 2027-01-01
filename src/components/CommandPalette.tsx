@@ -16,6 +16,7 @@ import {
   IconSun,
   IconX
 } from "./Icons";
+import { EASE_OUT_EXPO } from "./MotionPrimitives";
 
 type CommandPaletteProps = {
   open: boolean;
@@ -27,7 +28,7 @@ type CommandPaletteProps = {
 
 type CommandItem = {
   id: string;
-  group: "Navigation" | "Actions";
+  group: "Index" | "Actions";
   label: string;
   hint?: string;
   keywords: string;
@@ -49,24 +50,23 @@ export const CommandPalette = ({
 
   const items: CommandItem[] = useMemo(
     () => [
-      ...navLinks.map((link) => ({
+      ...navLinks.map((link, idx) => ({
         id: `nav-${link.id}`,
-        group: "Navigation" as const,
-        label: `Go to ${link.label}`,
-        hint: `#${link.id}`,
+        group: "Index" as const,
+        label: link.label,
+        hint: `0${idx + 1}`,
         keywords: `${link.label} section jump scroll`,
         icon: "nav" as const,
         action: () => {
           onNavigate(link.id);
-          const el = document.getElementById(link.id);
-          el?.scrollIntoView({ behavior: "smooth" });
+          document.getElementById(link.id)?.scrollIntoView({ behavior: "smooth" });
           onClose();
         }
       })),
       {
         id: "action-copy-email",
         group: "Actions",
-        label: copiedEmail ? "Email copied to clipboard" : "Copy email address",
+        label: copiedEmail ? "Email copied" : "Copy email address",
         hint: profile.email,
         keywords: "email copy contact mail",
         icon: "copy",
@@ -84,8 +84,8 @@ export const CommandPalette = ({
       {
         id: "action-theme",
         group: "Actions",
-        label: `Switch to ${theme === "dark" ? "Light" : "Dark"} mode`,
-        hint: theme === "dark" ? "Dark active" : "Light active",
+        label: `Switch to ${theme === "dark" ? "Alabaster (Light)" : "Carbon (Dark)"}`,
+        hint: theme === "dark" ? "Dark" : "Light",
         keywords: "theme dark light mode appearance color",
         icon: "theme",
         action: () => {
@@ -97,7 +97,7 @@ export const CommandPalette = ({
         id: "action-resume",
         group: "Actions",
         label: profile.resumePdfUrl ? "Download CV (PDF)" : "Print / Save CV as PDF",
-        hint: profile.resumePdfUrl ? "PDF" : "Ctrl+P",
+        hint: profile.resumePdfUrl ? "PDF" : "⌘P",
         keywords: "resume cv pdf download print export",
         icon: "print",
         action: () => {
@@ -162,11 +162,9 @@ export const CommandPalette = ({
       setCopiedEmail(false);
       return;
     }
-
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const timer = window.setTimeout(() => inputRef.current?.focus(), 20);
-
     return () => {
       document.body.style.overflow = prevOverflow;
       window.clearTimeout(timer);
@@ -179,9 +177,7 @@ export const CommandPalette = ({
       onClose();
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActiveIndex((prev) =>
-        filtered.length ? (prev + 1) % filtered.length : 0
-      );
+      setActiveIndex((prev) => (filtered.length ? (prev + 1) % filtered.length : 0));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActiveIndex((prev) =>
@@ -195,25 +191,13 @@ export const CommandPalette = ({
 
   const renderIcon = (item: CommandItem) => {
     if (item.icon === "copy") {
-      return copiedEmail ? (
-        <IconCheck className="h-4 w-4 text-ok" />
-      ) : (
-        <IconCopy className="h-4 w-4" />
-      );
+      return copiedEmail ? <IconCheck className="h-4 w-4 text-ok" /> : <IconCopy className="h-4 w-4" />;
     }
     if (item.icon === "theme") {
-      return theme === "dark" ? (
-        <IconSun className="h-4 w-4" />
-      ) : (
-        <IconMoon className="h-4 w-4" />
-      );
+      return theme === "dark" ? <IconSun className="h-4 w-4" /> : <IconMoon className="h-4 w-4" />;
     }
     if (item.icon === "print") {
-      return profile.resumePdfUrl ? (
-        <IconDownload className="h-4 w-4" />
-      ) : (
-        <IconFileText className="h-4 w-4" />
-      );
+      return profile.resumePdfUrl ? <IconDownload className="h-4 w-4" /> : <IconFileText className="h-4 w-4" />;
     }
     if (item.icon === "github") return <IconGitHub className="h-4 w-4" />;
     if (item.icon === "linkedin") return <IconLinkedIn className="h-4 w-4" />;
@@ -226,92 +210,90 @@ export const CommandPalette = ({
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Command palette"
+          aria-label="Site index and quick actions"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.14 }}
+          transition={{ duration: 0.16 }}
           onClick={onClose}
-          className="no-print fixed inset-0 z-[70] flex items-start justify-center bg-black/55 px-4 pt-[12vh] backdrop-blur-[2px]"
+          className="no-print fixed inset-0 z-[70] flex items-start justify-center bg-black/60 px-4 pt-[12vh] backdrop-blur-[2px]"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.98, y: -6 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: -6 }}
-            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
             onClick={(e) => e.stopPropagation()}
             onKeyDown={handleKeyDown}
-            className="panel w-full max-w-lg overflow-hidden rounded-2xl shadow-2xl"
+            className="w-full max-w-xl rule-all bg-canvas shadow-2xl"
           >
-            <div className="flex items-center gap-3 border-b border-hairline px-4 py-3.5">
+            <div className="flex items-center gap-3 rule-b px-5 py-4">
               <IconSearch className="h-4 w-4 shrink-0 text-ink-muted" />
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Jump to a section or action..."
+                placeholder="Search sections or actions..."
                 className="w-full bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none"
               />
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close command palette"
-                className="rounded-md border border-hairline p-1 text-ink-muted transition-colors hover:border-hairline-strong hover:text-ink"
+                aria-label="Close index"
+                className="p-1 text-ink-muted transition-colors hover:text-ink"
               >
-                <IconX className="h-3.5 w-3.5" />
+                <IconX className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="max-h-[340px] overflow-y-auto p-2" role="listbox">
+            <div className="max-h-[360px] overflow-y-auto divide-y divide-rule" role="listbox">
               {filtered.length === 0 ? (
-                <p className="px-3 py-8 text-center text-sm text-ink-muted">
-                  No matching commands for &ldquo;{query}&rdquo;.
+                <p className="px-5 py-10 text-center text-sm text-ink-muted">
+                  No matches for &ldquo;{query}&rdquo;.
                 </p>
               ) : (
                 filtered.map((item, idx) => {
                   const selected = idx === activeIndex;
-                  const showGroup =
-                    idx === 0 || filtered[idx - 1].group !== item.group;
                   return (
-                    <div key={item.id}>
-                      {showGroup && (
-                        <p className="px-3 pb-1.5 pt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
-                          {item.group}
-                        </p>
-                      )}
-                      <button
-                        type="button"
-                        role="option"
-                        aria-selected={selected}
-                        onMouseEnter={() => setActiveIndex(idx)}
-                        onClick={item.action}
-                        className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
-                          selected
-                            ? "bg-surface-elevated text-accent"
-                            : "text-ink-secondary hover:bg-surface-elevated hover:text-ink"
-                        }`}
-                      >
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          <span className="shrink-0">{renderIcon(item)}</span>
-                          <span className="truncate font-medium">
-                            {item.label}
-                          </span>
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="option"
+                      aria-selected={selected}
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      onClick={item.action}
+                      className={`flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left transition-colors ${
+                        selected
+                          ? "bg-canvas-alt text-accent"
+                          : "bg-transparent text-ink-secondary hover:bg-canvas-alt hover:text-ink"
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-3">
+                        <span className="shrink-0">{renderIcon(item)}</span>
+                        <span
+                          className={
+                            item.group === "Index"
+                              ? "truncate font-serif text-xl leading-none"
+                              : "truncate text-sm font-medium"
+                          }
+                        >
+                          {item.label}
                         </span>
-                        {item.hint && (
-                          <span className="shrink-0 font-mono text-xs text-ink-muted">
-                            {item.hint}
-                          </span>
-                        )}
-                      </button>
-                    </div>
+                      </span>
+                      {item.hint && (
+                        <span className="tabular-nums shrink-0 font-mono text-[11px] text-ink-muted">
+                          {item.hint}
+                        </span>
+                      )}
+                    </button>
                   );
                 })
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-hairline px-4 py-2 font-mono text-[11px] text-ink-muted">
-              <span>↑↓ navigate · ↵ select</span>
+            <div className="flex items-center justify-between rule-t px-5 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
+              <span>↑↓ move · ↵ select</span>
               <span>esc close</span>
             </div>
           </motion.div>
