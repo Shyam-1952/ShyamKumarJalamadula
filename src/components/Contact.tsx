@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { useState, type FormEvent } from "react";
 import { profile } from "../data/profile";
 import { copyToClipboard } from "../utils/clipboard";
@@ -7,23 +6,22 @@ import {
   IconArrowUpRight,
   IconCheck,
   IconCopy,
-  IconEye,
   IconGitHub,
+  IconLinkedIn,
   IconMail,
   IconMapPin,
   IconPhone
 } from "./Icons";
-import { EASE_OUT } from "./MotionPrimitives";
 import { Section } from "./Section";
 
-const DEFAULT_SUBJECT = `Opportunity for ${profile.title}`;
+const DEFAULT_SUBJECT = `Opportunity · ${profile.focusArea}`;
 
 export const Contact = () => {
-  const [phoneVisible, setPhoneVisible] = useState(false);
   const [senderName, setSenderName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
   const [subject, setSubject] = useState(DEFAULT_SUBJECT);
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     text: string;
@@ -46,35 +44,110 @@ export const Contact = () => {
       body
     )}`;
 
+  const getOutlookUrl = (su = subject, body = buildBody()) =>
+    `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(
+      profile.email
+    )}&subject=${encodeURIComponent(
+      su.trim() || DEFAULT_SUBJECT
+    )}&body=${encodeURIComponent(body)}`;
+
   const getMailtoUrl = (su = subject, body = buildBody()) =>
     `mailto:${profile.email}?subject=${encodeURIComponent(
       su.trim() || DEFAULT_SUBJECT
     )}&body=${encodeURIComponent(body)}`;
 
-  const handleSendViaGmail = (e: FormEvent) => {
-    e.preventDefault();
+  const validateForm = () => {
+    if (
+      senderEmail.trim() &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail.trim())
+    ) {
+      setFeedback({
+        type: "error",
+        text: "Please enter a valid reply-to email address."
+      });
+      return false;
+    }
     if (!message.trim()) {
       setFeedback({
         type: "error",
-        text: "Please write a short message before sending."
+        text: "Please add a short message before continuing."
       });
+      return false;
+    }
+    return true;
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    // Optional live backend endpoint (e.g., Formspree / Web3Forms)
+    if (profile.formEndpoint) {
+      setSubmitting(true);
+      setFeedback(null);
+      try {
+        const res = await fetch(profile.formEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify({
+            name: senderName.trim(),
+            email: senderEmail.trim(),
+            subject: subject.trim() || DEFAULT_SUBJECT,
+            message: message.trim()
+          })
+        });
+        if (!res.ok) throw new Error("Request failed");
+        setFeedback({
+          type: "success",
+          text: "Message sent. Thank you for reaching out."
+        });
+        setSenderName("");
+        setSenderEmail("");
+        setSubject(DEFAULT_SUBJECT);
+        setMessage("");
+      } catch {
+        setFeedback({
+          type: "error",
+          text: `Could not send automatically. Please email ${profile.email} directly.`
+        });
+      } finally {
+        setSubmitting(false);
+      }
       return;
     }
 
-    const url = getGmailUrl();
-    const opened = window.open(url, "_blank", "noopener,noreferrer");
+    const opened = window.open(getGmailUrl(), "_blank", "noopener,noreferrer");
     if (opened) {
       setFeedback({
         type: "success",
-        text: "Opened Gmail compose with your message ready to send."
+        text: "Opened a pre-filled Gmail compose tab—review and click Send there."
       });
     } else {
       window.location.href = getMailtoUrl();
       setFeedback({
         type: "success",
-        text: "Popup blocked—opening your default mail app instead."
+        text: "Popup blocked—opening your default mail app with the draft."
       });
     }
+  };
+
+  const handleOpenOutlook = () => {
+    if (!validateForm()) return;
+    const opened = window.open(getOutlookUrl(), "_blank", "noopener,noreferrer");
+    setFeedback(
+      opened
+        ? {
+            type: "success",
+            text: "Opened a pre-filled Outlook compose tab—review and click Send there."
+          }
+        : {
+            type: "error",
+            text: "Popup blocked—use Mail App or Copy draft below."
+          }
+    );
   };
 
   const handleCopyDraft = async () => {
@@ -96,37 +169,31 @@ export const Contact = () => {
   };
 
   const inputClass =
-    "w-full rounded-xl border border-slate-700/80 bg-[#060a14] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-400 transition focus:border-sky-400 focus:outline-none";
+    "w-full rounded-lg border border-hairline bg-surface-subtle px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-accent focus:outline-none";
 
   return (
     <Section
       id="contact"
-      index="04"
-      eyebrow="Let's work together"
-      title="Let's connect for opportunities"
-      description="Open to software support, DevOps, cloud, and platform engineering roles—ready to join immediately."
+      index="06"
+      eyebrow="Contact"
+      title="Get in touch"
+      description="Open to software support, Azure infrastructure, DevOps, and platform engineering roles."
     >
-      <div className="grid items-start gap-6 lg:grid-cols-[1.2fr,0.9fr]">
-        {/* Working email composer wrapped in sleek 1px gradient border frame */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.55, ease: EASE_OUT }}
-          className="gradient-frame shadow-xl shadow-sky-950/20"
-        >
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        {/* Email composer / direct form */}
         <form
-          onSubmit={handleSendViaGmail}
-          className="card-surface top-accent-line space-y-4 border-0 p-6 sm:p-8"
+          onSubmit={handleSubmit}
+          className="no-print panel space-y-4 rounded-2xl p-6 sm:p-8 lg:col-span-7"
           noValidate
         >
           <div className="space-y-1">
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-sky-400">
-              Send a Message
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
+              Compose Message
             </p>
-            <p className="text-sm leading-relaxed text-slate-300">
-              Write your note below—it opens pre-filled in Gmail (no desktop
-              mail app required), or use your default email app.
+            <p className="text-sm leading-relaxed text-ink-secondary">
+              {profile.formEndpoint
+                ? "Send a note directly from this form or use one of the direct channels."
+                : "Draft your message below and open it pre-filled in Gmail, Outlook, or your default email client."}
             </p>
           </div>
 
@@ -134,13 +201,14 @@ export const Contact = () => {
             <div className="space-y-1.5">
               <label
                 htmlFor="contact-name"
-                className="block font-mono text-xs text-slate-300"
+                className="block font-mono text-xs text-ink-secondary"
               >
-                Your name
+                Name
               </label>
               <input
                 id="contact-name"
                 type="text"
+                autoComplete="name"
                 value={senderName}
                 onChange={(e) => setSenderName(e.target.value)}
                 placeholder="Recruiter or hiring manager"
@@ -151,15 +219,19 @@ export const Contact = () => {
             <div className="space-y-1.5">
               <label
                 htmlFor="contact-email"
-                className="block font-mono text-xs text-slate-300"
+                className="block font-mono text-xs text-ink-secondary"
               >
-                Your email
+                Email
               </label>
               <input
                 id="contact-email"
                 type="email"
+                autoComplete="email"
                 value={senderEmail}
-                onChange={(e) => setSenderEmail(e.target.value)}
+                onChange={(e) => {
+                  setSenderEmail(e.target.value);
+                  if (feedback) setFeedback(null);
+                }}
                 placeholder="you@company.com"
                 className={inputClass}
               />
@@ -169,7 +241,7 @@ export const Contact = () => {
           <div className="space-y-1.5">
             <label
               htmlFor="contact-subject"
-              className="block font-mono text-xs text-slate-300"
+              className="block font-mono text-xs text-ink-secondary"
             >
               Subject
             </label>
@@ -185,7 +257,7 @@ export const Contact = () => {
           <div className="space-y-1.5">
             <label
               htmlFor="contact-message"
-              className="block font-mono text-xs text-slate-300"
+              className="block font-mono text-xs text-ink-secondary"
             >
               Message
             </label>
@@ -197,42 +269,51 @@ export const Contact = () => {
                 setMessage(e.target.value);
                 if (feedback) setFeedback(null);
               }}
-              placeholder={`Hi ${profile.name}, we'd love to discuss an opportunity with you...`}
+              placeholder={`Hi ${profile.name}, we'd like to discuss a role with you...`}
               className={`${inputClass} resize-y`}
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <motion.button
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <button
               type="submit"
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.97 }}
-              className="inline-flex items-center gap-2 rounded-xl bg-sky-400 px-5 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-sky-300"
+              disabled={submitting}
+              className="btn-primary disabled:opacity-60"
             >
               <IconMail className="h-4 w-4" />
-              <span>Send via Gmail</span>
-              <IconArrowUpRight className="h-4 w-4" />
-            </motion.button>
+              <span>
+                {profile.formEndpoint
+                  ? submitting
+                    ? "Sending..."
+                    : "Send Message"
+                  : "Open in Gmail"}
+              </span>
+              {!profile.formEndpoint && <IconArrowUpRight className="h-4 w-4" />}
+            </button>
 
-            <motion.a
-              href={getMailtoUrl()}
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.97 }}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-surface-elevated px-4 py-3 text-sm font-medium text-slate-100 transition-colors hover:border-sky-400/50 hover:text-sky-200"
-            >
+            {!profile.formEndpoint && (
+              <button
+                type="button"
+                onClick={handleOpenOutlook}
+                className="btn-secondary"
+              >
+                <span>Outlook</span>
+                <IconArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            )}
+
+            <a href={getMailtoUrl()} className="btn-secondary">
               <span>Mail App</span>
-            </motion.a>
+            </a>
 
-            <motion.button
+            <button
               type="button"
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.97 }}
               onClick={handleCopyDraft}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-surface-elevated px-4 py-3 text-sm font-medium text-slate-100 transition-colors hover:border-emerald-400/50 hover:text-emerald-200"
+              className="btn-secondary"
             >
               <IconCopy className="h-4 w-4" />
               <span>Copy draft</span>
-            </motion.button>
+            </button>
           </div>
 
           {feedback && (
@@ -240,9 +321,7 @@ export const Contact = () => {
               role="status"
               aria-live="polite"
               className={`inline-flex items-center gap-2 text-xs font-medium ${
-                feedback.type === "error"
-                  ? "text-amber-300"
-                  : "text-emerald-300"
+                feedback.type === "error" ? "text-warn" : "text-ok"
               }`}
             >
               {feedback.type === "success" && (
@@ -252,41 +331,30 @@ export const Contact = () => {
             </p>
           )}
         </form>
-        </motion.div>
 
-        {/* Direct contact channels */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.55, delay: 0.1, ease: EASE_OUT }}
-          className="card-surface top-accent-line space-y-4 p-6 sm:p-8"
-        >
+        {/* Direct contact ledger */}
+        <div className="panel space-y-4 rounded-2xl p-6 sm:p-8 lg:col-span-5">
           <div className="space-y-1">
-            <p className="font-mono text-xs uppercase tracking-[0.16em] text-slate-400">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
               Direct Channels
             </p>
-            <p className="inline-flex items-center gap-2 text-sm text-slate-300">
-              <IconMapPin className="h-4 w-4 shrink-0 text-sky-400" />
-              <span>
-                {profile.location} · Work mode: {profile.workModes}
-              </span>
+            <p className="inline-flex items-center gap-1.5 text-sm text-ink-secondary">
+              <IconMapPin className="h-4 w-4 shrink-0 text-accent" />
+              <span>{profile.location}</span>
+            </p>
+            <p className="text-xs text-ink-muted">
+              Work modes: {profile.workModes} · {profile.availability}
             </p>
           </div>
 
-          {/* Email */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-[#060a14] p-4">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface-subtle p-4">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-sky-500/25 bg-sky-500/10 text-sky-400">
-                <IconMail className="h-4 w-4" />
-              </div>
+              <IconMail className="h-4 w-4 shrink-0 text-accent" />
               <div className="min-w-0">
-                <p className="font-mono text-xs text-slate-400">Email</p>
+                <p className="font-mono text-[11px] text-ink-muted">Email</p>
                 <a
-                  href={getGmailUrl(DEFAULT_SUBJECT, "")}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block truncate text-sm font-medium text-slate-100 hover:text-sky-300"
+                  href={`mailto:${profile.email}`}
+                  className="block truncate text-sm font-medium text-ink hover:text-accent"
                 >
                   {profile.email}
                 </a>
@@ -295,68 +363,62 @@ export const Contact = () => {
             <CopyButton value={profile.email} label="Copy email address" />
           </div>
 
-          {/* Phone (click-to-reveal to discourage automated scraping) */}
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-[#060a14] p-4">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface-subtle p-4">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
-                <IconPhone className="h-4 w-4" />
-              </div>
+              <IconPhone className="h-4 w-4 shrink-0 text-ok" />
               <div className="min-w-0">
-                <p className="font-mono text-xs text-slate-400">Phone</p>
-                {phoneVisible ? (
-                  <a
-                    href={`tel:${profile.phone.replace(/\s+/g, "")}`}
-                    className="block truncate text-sm font-medium text-slate-100 hover:text-emerald-300"
-                  >
-                    {profile.phone}
-                  </a>
-                ) : (
-                  <p className="font-mono text-sm text-slate-300">
-                    +91 ••••• ••260
-                  </p>
-                )}
+                <p className="font-mono text-[11px] text-ink-muted">Phone</p>
+                <a
+                  href={`tel:${profile.phone.replace(/\s+/g, "")}`}
+                  className="tabular-nums block truncate text-sm font-medium text-ink hover:text-ok"
+                >
+                  {profile.phone}
+                </a>
               </div>
             </div>
-            {phoneVisible ? (
-              <CopyButton
-                value={profile.phone}
-                label="Copy phone number"
-                variant="emerald"
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => setPhoneVisible(true)}
-                aria-label="Reveal phone number"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-200 transition hover:border-sky-500/50 hover:text-sky-200"
-              >
-                <IconEye className="h-3.5 w-3.5" />
-                <span>Reveal</span>
-              </button>
-            )}
+            <CopyButton value={profile.phone} label="Copy phone number" />
           </div>
 
-          {/* GitHub */}
           <a
             href={profile.githubUrl}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-[#060a14] p-4 transition hover:border-sky-500/40"
+            className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface-subtle p-4 transition-colors hover:border-hairline-strong"
           >
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-900 text-slate-100">
-                <IconGitHub className="h-4 w-4" />
-              </div>
+              <IconGitHub className="h-4 w-4 shrink-0 text-ink" />
               <div className="min-w-0">
-                <p className="font-mono text-xs text-slate-400">GitHub</p>
-                <p className="truncate text-sm font-medium text-sky-300">
+                <p className="font-mono text-[11px] text-ink-muted">GitHub</p>
+                <p className="truncate text-sm font-medium text-accent">
                   {profile.githubLabel}
                 </p>
               </div>
             </div>
-            <IconArrowUpRight className="h-4 w-4 shrink-0 text-slate-400" />
+            <IconArrowUpRight className="h-4 w-4 shrink-0 text-ink-muted" />
           </a>
-        </motion.div>
+
+          {profile.linkedinUrl && (
+            <a
+              href={profile.linkedinUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface-subtle p-4 transition-colors hover:border-hairline-strong"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <IconLinkedIn className="h-4 w-4 shrink-0 text-accent" />
+                <div className="min-w-0">
+                  <p className="font-mono text-[11px] text-ink-muted">
+                    LinkedIn
+                  </p>
+                  <p className="truncate text-sm font-medium text-accent">
+                    {profile.linkedinLabel || "Connect on LinkedIn"}
+                  </p>
+                </div>
+              </div>
+              <IconArrowUpRight className="h-4 w-4 shrink-0 text-ink-muted" />
+            </a>
+          )}
+        </div>
       </div>
     </Section>
   );

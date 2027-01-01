@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shyam Kumar Jalamadula · Executive - Software Support</title>
+    <title>Shyam Kumar Jalamadula · Software Support &amp; Azure DevOps</title>
     <meta
       name="description"
-      content="Portfolio of Shyam Kumar Jalamadula — Executive - Software Support with hands-on Azure, CI/CD pipelines, Terraform IaC, AKS, Docker, and observability experience."
+      content="Portfolio of Shyam Kumar Jalamadula — Executive - Software Support specializing in Azure infrastructure, CI/CD pipelines, Terraform IaC, Docker, AKS, and observability."
     />
     <meta name="author" content="Shyam Kumar Jalamadula" />
-    <meta name="theme-color" content="#050810" />
+    <meta name="theme-color" content="#0C0E11" id="meta-theme-color" />
     <link
       rel="canonical"
       href="https://shyam-1952.github.io/ShyamKumarJalamadula/"
@@ -23,11 +23,11 @@
     />
     <meta
       property="og:title"
-      content="Shyam Kumar Jalamadula · Executive - Software Support"
+      content="Shyam Kumar Jalamadula · Software Support &amp; Azure DevOps"
     />
     <meta
       property="og:description"
-      content="CI/CD pipelines, Azure infrastructure automation with Terraform, containerized AKS workloads, and end-to-end observability."
+      content="CI/CD pipelines, modular Terraform IaC, AKS workload delivery, security gates, and observability on Microsoft Azure."
     />
     <meta
       property="og:image"
@@ -37,18 +37,18 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Shyam Kumar Jalamadula — Executive - Software Support portfolio preview"
+      content="Shyam Kumar Jalamadula — Software Support & Azure DevOps portfolio preview"
     />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="Shyam Kumar Jalamadula · Executive - Software Support"
+      content="Shyam Kumar Jalamadula · Software Support &amp; Azure DevOps"
     />
     <meta
       name="twitter:description"
-      content="DevOps & Azure Engineer building reliable CI/CD, Terraform IaC, and AKS platforms."
+      content="Reliable CI/CD pipelines, Terraform IaC, AKS deployments, and observability on Microsoft Azure."
     />
     <meta
       name="twitter:image"
@@ -67,15 +67,17 @@
         if (t === "light") {
           document.documentElement.setAttribute("data-theme", "light");
           document.documentElement.classList.remove("dark");
+          var meta = document.getElementById("meta-theme-color");
+          if (meta) meta.setAttribute("content", "#FAF9F6");
         }
       } catch (e) {}
     </script>
 
-    <!-- Trimmed font weights for faster FCP -->
+    <!-- Trimmed font weights for crisp rendering & fast FCP -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
 
@@ -93,7 +95,7 @@
       gtag("config", "G-D1GQNNL8JH");
     </script>
   </head>
-  <body class="bg-canvas text-slate-50 antialiased selection:bg-sky-500/30 selection:text-sky-100">
+  <body class="bg-canvas text-ink antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

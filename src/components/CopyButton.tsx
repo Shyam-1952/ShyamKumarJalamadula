@@ -5,16 +5,13 @@ import { IconCheck, IconCopy } from "./Icons";
 type CopyButtonProps = {
   value: string;
   label: string;
-  variant?: "default" | "emerald";
+  tone?: "default" | "code";
 };
 
-/**
- * Reusable clipboard copy control with legacy fallback and accessible feedback.
- */
 export const CopyButton = ({
   value,
   label,
-  variant = "default"
+  tone = "default"
 }: CopyButtonProps) => {
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
 
@@ -24,10 +21,10 @@ export const CopyButton = ({
     window.setTimeout(() => setStatus("idle"), 2000);
   };
 
-  const hoverClass =
-    variant === "emerald"
-      ? "hover:border-emerald-500/50 hover:text-emerald-200"
-      : "hover:border-sky-500/50 hover:text-sky-200";
+  const baseClass =
+    tone === "code"
+      ? "border-[#303642] bg-[#1a1f28] text-[#d5d9e2] hover:border-[#5ba2f5]/60 hover:text-white"
+      : "border-hairline bg-surface text-ink-secondary hover:border-hairline-strong hover:text-ink";
 
   return (
     <button
@@ -35,15 +32,19 @@ export const CopyButton = ({
       onClick={handleCopy}
       aria-live="polite"
       aria-label={label}
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-1.5 font-mono text-xs text-slate-200 transition ${hoverClass}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-medium transition-colors ${baseClass}`}
     >
       {status === "copied" ? (
         <>
-          <IconCheck className="h-3.5 w-3.5 text-emerald-400" />
-          <span className="text-emerald-300">Copied</span>
+          <IconCheck className="h-3.5 w-3.5 text-[#48c094]" />
+          <span className={tone === "code" ? "text-[#78d5b0]" : "text-ok"}>
+            Copied
+          </span>
         </>
       ) : status === "error" ? (
-        <span className="text-amber-300">Copy failed</span>
+        <span className={tone === "code" ? "text-[#edc076]" : "text-warn"}>
+          Failed
+        </span>
       ) : (
         <>
           <IconCopy className="h-3.5 w-3.5" />

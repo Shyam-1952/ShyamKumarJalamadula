@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
-import { EASE_OUT, MaskLine } from "./MotionPrimitives";
+import { EASE_EDITORIAL } from "./MotionPrimitives";
 
 type SectionProps = {
   id: string;
@@ -22,60 +22,42 @@ export const Section = ({
   <section
     id={id}
     aria-labelledby={`${id}-heading`}
-    className="scroll-mt-24 py-16 sm:py-20 lg:py-24"
+    className="scroll-mt-20 py-16 sm:py-20 lg:py-24"
   >
-    <div className="space-y-8 sm:space-y-10">
-      <div className="max-w-2xl space-y-3.5">
-        <motion.p
-          initial={{ opacity: 0, x: -12 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.45, ease: EASE_OUT }}
-          className="inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.18em] text-sky-400"
-        >
-          <span className="text-slate-400">{index}</span>
-          <span aria-hidden="true" className="text-slate-500">
-            /
-          </span>
-          <span>{eyebrow}</span>
-        </motion.p>
-
-        <h2
-          id={`${id}-heading`}
-          className="font-display text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl lg:text-4xl"
-        >
-          <MaskLine delay={0.05}>{title}</MaskLine>
-        </h2>
-
-        <motion.div
-          aria-hidden="true"
-          initial={{ scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
-          viewport={{ once: true, amount: "some" }}
-          transition={{ duration: 0.6, delay: 0.12, ease: EASE_OUT }}
-          style={{ transformOrigin: "0% 50%" }}
-          className="h-[2px] w-14 rounded-full bg-gradient-to-r from-sky-400 to-emerald-400"
-        />
-
-        {description && (
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.5, delay: 0.14, ease: EASE_OUT }}
-            className="text-sm leading-relaxed text-slate-300 sm:text-base"
-          >
-            {description}
-          </motion.p>
-        )}
-      </div>
-
+    <div className="space-y-10 sm:space-y-12">
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 10 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: "some" }}
-        transition={{ duration: 0.55, delay: 0.08, ease: EASE_OUT }}
-        className="space-y-8"
+        transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
+        className="grid gap-4 border-b border-hairline pb-7 lg:grid-cols-12 lg:items-end"
+      >
+        <div className="space-y-2.5 lg:col-span-7">
+          <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-ink-muted">
+            <span className="tabular-nums text-accent">{index}</span>
+            <span aria-hidden="true">/</span>
+            <span>{eyebrow}</span>
+          </p>
+          <h2
+            id={`${id}-heading`}
+            className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl lg:text-[2.125rem] lg:leading-[1.15]"
+          >
+            {title}
+          </h2>
+        </div>
+
+        {description && (
+          <p className="max-w-[52ch] text-sm leading-relaxed text-ink-secondary lg:col-span-5 lg:justify-self-end lg:text-right sm:text-[15px]">
+            {description}
+          </p>
+        )}
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: "some" }}
+        transition={{ duration: 0.45, delay: 0.05, ease: EASE_EDITORIAL }}
       >
         {children}
       </motion.div>

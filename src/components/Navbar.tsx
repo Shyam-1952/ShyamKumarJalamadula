@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { navLinks, profile } from "../data/profile";
 import type { Theme } from "../utils/useTheme";
@@ -30,13 +30,6 @@ export const Navbar = ({
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const scrollLockRef = useRef<number>(0);
 
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 220,
-    damping: 32,
-    restDelta: 0.001
-  });
-
   const handleNavClick = (id: string) => {
     setActiveId(id);
     setMobileOpen(false);
@@ -50,7 +43,7 @@ export const Navbar = ({
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 12);
       if (Date.now() < scrollLockRef.current) return;
       const nearBottom =
         window.innerHeight + window.scrollY >=
@@ -82,7 +75,7 @@ export const Navbar = ({
         }
       },
       {
-        rootMargin: "-25% 0px -55% 0px",
+        rootMargin: "-22% 0px -58% 0px",
         threshold: [0.1, 0.25, 0.5]
       }
     );
@@ -111,44 +104,29 @@ export const Navbar = ({
   }, [mobileOpen]);
 
   return (
-    <motion.header
-      initial={{ y: -14, opacity: 0.9 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
-        scrolled || mobileOpen
-          ? "border-slate-800/90 bg-canvas/90 backdrop-blur-xl"
-          : "border-transparent bg-canvas/60 backdrop-blur-md"
+    <header
+      style={{ backgroundColor: "var(--nav-bg)" }}
+      className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-colors duration-200 ${
+        scrolled || mobileOpen ? "border-hairline" : "border-transparent"
       }`}
     >
-      <motion.div
-        aria-hidden="true"
-        style={{ scaleX, transformOrigin: "0% 50%" }}
-        className="h-[2px] w-full bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400"
-      />
-
       <nav
         aria-label="Primary navigation"
-        className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8"
+        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-6 lg:px-8"
       >
         <a
           href="#top"
           onClick={() => handleNavClick("")}
-          className="inline-flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg py-1 font-display transition hover:opacity-90"
+          className="inline-flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg py-1 transition-opacity hover:opacity-85"
         >
-          <BrandMark className="h-9 w-9 shrink-0" />
-          <span className="flex min-w-0 flex-col leading-tight">
-            <span className="whitespace-nowrap text-sm font-bold tracking-tight text-slate-50 sm:text-base">
-              {profile.name}
-            </span>
-            <span className="hidden font-sans text-xs font-medium text-slate-400 sm:block">
-              {profile.title}
-            </span>
+          <BrandMark className="h-8 w-8 shrink-0" />
+          <span className="truncate font-display text-sm font-bold tracking-tight text-ink sm:text-[15px]">
+            {profile.name}
           </span>
         </a>
 
-        {/* Desktop links */}
-        <div className="hidden items-center gap-0.5 rounded-full border border-slate-800/80 bg-surface/70 p-1 lg:flex lg:gap-1">
+        {/* Desktop navigation */}
+        <div className="hidden items-center gap-1 lg:flex">
           {navLinks.map((link) => {
             const isActive = activeId === link.id;
             return (
@@ -156,20 +134,20 @@ export const Navbar = ({
                 key={link.id}
                 href={link.href}
                 onClick={() => handleNavClick(link.id)}
-                className={`relative whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`relative rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
                   isActive
-                    ? "text-slate-50"
-                    : "text-slate-300 hover:text-slate-50"
+                    ? "text-ink"
+                    : "text-ink-muted hover:text-ink"
                 }`}
               >
+                {link.label}
                 {isActive && (
                   <motion.span
-                    layoutId="nav-active-pill"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 rounded-full border border-sky-500/35 bg-sky-500/15"
+                    layoutId="nav-active-underline"
+                    transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                    className="absolute inset-x-3 -bottom-[1px] h-[2px] rounded-full bg-accent"
                   />
                 )}
-                <span className="relative z-10">{link.label}</span>
               </a>
             );
           })}
@@ -180,10 +158,12 @@ export const Navbar = ({
             type="button"
             onClick={onOpenPalette}
             aria-label="Open command palette"
-            className="hidden h-9 items-center gap-1.5 rounded-xl border border-slate-800 bg-surface/90 px-2.5 text-xs font-medium text-slate-300 transition hover:border-sky-500/40 hover:text-slate-50 sm:inline-flex"
+            className="hidden h-9 items-center gap-2 rounded-lg border border-hairline bg-surface px-2.5 text-xs font-medium text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink sm:inline-flex"
           >
             <IconSearch className="h-3.5 w-3.5" />
-            <span className="hidden font-mono xl:inline">⌘K</span>
+            <span className="hidden font-mono text-[11px] text-ink-muted xl:inline">
+              ⌘K
+            </span>
           </button>
 
           <button
@@ -191,7 +171,7 @@ export const Navbar = ({
             onClick={onToggleTheme}
             aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-surface/90 text-slate-200 transition hover:border-sky-500/40 hover:text-sky-300"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-hairline bg-surface text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink"
           >
             {theme === "dark" ? (
               <IconSun className="h-4 w-4" />
@@ -207,18 +187,18 @@ export const Navbar = ({
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-menu"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-800 bg-surface/90 text-slate-200 transition hover:border-sky-500/40 hover:text-white lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-hairline bg-surface text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink lg:hidden"
           >
             {mobileOpen ? (
-              <IconX className="h-5 w-5" />
+              <IconX className="h-4 w-4" />
             ) : (
-              <IconMenu className="h-5 w-5" />
+              <IconMenu className="h-4 w-4" />
             )}
           </button>
         </div>
       </nav>
 
-      {/* Mobile / Tablet menu */}
+      {/* Mobile & Tablet menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -226,10 +206,10 @@ export const Navbar = ({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="overflow-hidden border-t border-slate-800/80 bg-canvas/95 backdrop-blur-xl lg:hidden"
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="overflow-hidden border-t border-hairline bg-canvas lg:hidden"
           >
-            <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 sm:px-6">
+            <div className="mx-auto flex max-w-6xl flex-col gap-1 px-5 py-4 sm:px-6">
               {navLinks.map((link) => {
                 const isActive = activeId === link.id;
                 return (
@@ -237,20 +217,31 @@ export const Navbar = ({
                     key={link.id}
                     href={link.href}
                     onClick={() => handleNavClick(link.id)}
-                    className={`rounded-xl px-4 py-3 text-sm font-medium transition ${
+                    className={`rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
                       isActive
-                        ? "border border-sky-500/30 bg-sky-500/10 text-sky-200"
-                        : "text-slate-200 hover:bg-surface-elevated hover:text-white"
+                        ? "bg-surface-elevated text-accent"
+                        : "text-ink-secondary hover:bg-surface-elevated hover:text-ink"
                     }`}
                   >
                     {link.label}
                   </a>
                 );
               })}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenPalette();
+                }}
+                className="mt-2 inline-flex items-center gap-2 rounded-lg border border-hairline bg-surface px-3.5 py-2.5 text-sm font-medium text-ink-secondary transition-colors hover:border-hairline-strong hover:text-ink sm:hidden"
+              >
+                <IconSearch className="h-4 w-4" />
+                <span>Quick actions</span>
+              </button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 };

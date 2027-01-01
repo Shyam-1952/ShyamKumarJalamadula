@@ -21,7 +21,7 @@ export type SkillCategory = {
 };
 
 export const skillFilters: { key: SkillGroupKey; label: string }[] = [
-  { key: "all", label: "All Stack" },
+  { key: "all", label: "All Capabilities" },
   { key: "cloud-iac", label: "Cloud & IaC" },
   { key: "cicd-containers", label: "CI/CD & Containers" },
   { key: "observability", label: "Monitoring & Security" }
@@ -32,7 +32,8 @@ export const skillCategories: SkillCategory[] = [
     id: "cloud",
     name: "Cloud & Networking",
     group: "cloud-iac",
-    description: "Core Microsoft Azure infrastructure, identity, and perimeter networking.",
+    description:
+      "Core Microsoft Azure compute, identity, data services, and perimeter networking.",
     items: [
       "Azure VMs",
       "VNets & Subnets",
@@ -48,10 +49,26 @@ export const skillCategories: SkillCategory[] = [
     ]
   },
   {
+    id: "iac",
+    name: "Infrastructure as Code",
+    group: "cloud-iac",
+    description:
+      "Modular, version-controlled provisioning and configuration automation.",
+    items: [
+      "Terraform Modules",
+      "Workspaces",
+      "Remote State",
+      "Dynamic Blocks",
+      "Ansible Playbooks",
+      "Roles & Inventories"
+    ]
+  },
+  {
     id: "delivery",
     name: "CI/CD & Source Control",
     group: "cicd-containers",
-    description: "Automated build, test, approval, and multi-environment release pipelines.",
+    description:
+      "Automated build, test, approval, and multi-environment release pipelines.",
     items: [
       "Azure DevOps YAML",
       "Classic Pipelines",
@@ -66,7 +83,8 @@ export const skillCategories: SkillCategory[] = [
     id: "containers",
     name: "Containers & Orchestration",
     group: "cicd-containers",
-    description: "Reproducible container builds and production Kubernetes cluster operations.",
+    description:
+      "Reproducible container builds and Kubernetes cluster operations on AKS.",
     items: [
       "Docker",
       "Multi-stage Builds",
@@ -77,24 +95,11 @@ export const skillCategories: SkillCategory[] = [
     ]
   },
   {
-    id: "iac",
-    name: "Infrastructure as Code",
-    group: "cloud-iac",
-    description: "Modular, version-controlled provisioning and configuration automation.",
-    items: [
-      "Terraform Modules",
-      "Workspaces",
-      "Remote State",
-      "Dynamic Blocks",
-      "Ansible Playbooks",
-      "Roles & Inventories"
-    ]
-  },
-  {
     id: "security",
     name: "Observability & Security",
     group: "observability",
-    description: "Metrics, alerting, static analysis, and container vulnerability scanning.",
+    description:
+      "Metrics, alerting, static analysis, and container vulnerability scanning.",
     items: [
       "Prometheus",
       "Grafana Dashboards",
@@ -109,7 +114,8 @@ export const skillCategories: SkillCategory[] = [
     id: "systems",
     name: "Systems & Scripting",
     group: "observability",
-    description: "Day-to-day automation, server administration, and data querying.",
+    description:
+      "Day-to-day automation, server administration, and data querying.",
     items: ["Linux", "PowerShell", "SQL", "YAML", "HCL", "Bash"]
   }
 ];

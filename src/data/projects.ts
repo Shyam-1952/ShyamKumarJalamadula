@@ -1,121 +1,241 @@
 export type ProjectSnippet = {
   filename: string;
   language: "groovy" | "hcl" | "yaml";
+  label: string;
   code: string;
 };
 
 export type Project = {
   id: string;
+  eyebrow: string;
   name: string;
   subtitle: string;
-  role: string;
-  featured?: boolean;
-  description: string;
+  context: string;
+  previewKind: "platform" | "web";
+  problem: string;
+  contribution: string;
   tech: string[];
   highlights: string[];
   flow: string[];
   repoUrl?: string;
-  snippetLabel: string;
-  snippet: ProjectSnippet;
+  liveUrl?: string;
+  snippets: ProjectSnippet[];
 };
 
 export const projects: Project[] = [
   {
     id: "image-infosystems",
-    name: "Image InfoSystems",
-    subtitle: "CI/CD, Terraform IaC & AKS Platform",
-    role: "Executive - Software Support",
-    featured: true,
-    description:
-      "End-to-end Jenkins multistage and Azure DevOps YAML pipelines paired with modular Terraform—provisioning Azure networking, building Docker images for Angular and Python services, pushing securely to ACR, and deploying across isolated AKS namespaces with Helm and SonarQube gates.",
+    eyebrow: "Production Role Work · Image InfoSystems",
+    name: "Azure AKS & Terraform Delivery Platform",
+    subtitle: "CI/CD Pipelines, Modular IaC & Container Security",
+    context: "Private enterprise codebase (sanitized reference patterns shown)",
+    previewKind: "platform",
+    problem:
+      "Manual deployment scripts and disconnected infrastructure updates created environment drift and avoidable release failures across dev, stage, and prod.",
+    contribution:
+      "Built multistage Jenkins and Azure DevOps YAML pipelines, authored reusable Terraform networking/AKS modules, integrated SonarQube and Trivy gates, and standardized Helm deployments across isolated AKS namespaces.",
     tech: [
-      "Jenkins",
       "Azure DevOps",
+      "Jenkins",
       "Terraform",
       "Docker",
       "ACR",
       "AKS",
       "Helm",
-      "Azure Networking",
       "SonarQube",
-      "GitHub"
+      "Trivy",
+      "Azure Networking"
     ],
     highlights: [
-      "Implemented multistage Jenkins and Azure DevOps YAML pipelines with checkout, build, test, image push, and AKS deploy stages.",
-      "Created reusable Terraform modules and workspaces for VNets, NSGs, Application Gateway, and Load Balancers.",
-      "Centralized pipeline credentials for secret-free image pushes to Azure Container Registry and integrated SonarQube quality gates with manual approvals.",
-      "Isolated dev, stage, and prod workloads in AKS using dedicated namespaces, Helm releases, and consistent labeling."
+      "Multistage Jenkins & Azure DevOps YAML workflows covering build, test, SonarQube quality gate, Trivy scan, ACR push, and Helm rollout.",
+      "Reusable Terraform modules with remote azurerm state and workspace separation for VNets, NSGs, Application Gateway, Load Balancers, and AKS.",
+      "Centralized registry credentials in CI to eliminate hardcoded secrets from application repositories.",
+      "Isolated dev, stage, and prod AKS namespaces with consistent labeling, readiness probes, and Prometheus/Grafana monitoring."
     ],
-    flow: ["Git / Repos", "CI & SonarQube", "TF Plan/Apply", "ACR Push", "Helm / AKS"],
-    snippetLabel: "Illustrative Jenkinsfile & AKS pipeline pattern",
-    snippet: {
-      filename: "Jenkinsfile",
-      language: "groovy",
-      code: `pipeline {
+    flow: ["Source", "SonarQube & Trivy", "TF Plan/Apply", "ACR Push", "Helm / AKS"],
+    snippets: [
+      {
+        filename: "Jenkinsfile",
+        language: "groovy",
+        label: "Representative Jenkins pipeline (SonarQube + Trivy + ACR + Helm)",
+        code: `pipeline {
   agent any
   environment {
-    ACR_NAME = 'imageinfosystems.azurecr.io'
-    IMAGE    = "\${ACR_NAME}/app-api:\${BUILD_NUMBER}"
+    ACR_NAME   = 'imageinfosystems.azurecr.io'
+    IMAGE      = "\${ACR_NAME}/app-api:\${BUILD_NUMBER}"
+    TARGET_ENV = "\${params.ENVIRONMENT ?: 'dev'}"
   }
   stages {
     stage('Build & Test') {
-      steps { sh 'pytest --maxfail=1 --disable-warnings' }
-    }
-    stage('Docker Build & Push') {
       steps {
-        withCredentials([usernamePassword(credentialsId: 'acr-creds',
-          usernameVariable: 'ACR_USER', passwordVariable: 'ACR_PASS')]) {
-          sh 'docker build -t $IMAGE .'
-          sh 'echo $ACR_PASS | docker login $ACR_NAME -u $ACR_USER --password-stdin'
-          sh 'docker push $IMAGE'
+        sh 'pytest --maxfail=1 --disable-warnings'
+      }
+    }
+    stage('SonarQube Quality Gate') {
+      steps {
+        withSonarQubeEnv('sonarqube-server') {
+          sh 'sonar-scanner'
+        }
+        timeout(time: 5, unit: 'MINUTES') {
+          waitForQualityGate abortPipeline: true
         }
       }
     }
-    stage('Deploy to AKS') {
+    stage('Docker Build & Trivy Scan') {
       steps {
-        sh 'kubectl set image deployment/api api=$IMAGE -n \${TARGET_ENV}'
-        sh 'kubectl rollout status deployment/api -n \${TARGET_ENV}'
+        sh 'docker build -t "$IMAGE" .'
+        sh 'trivy image --exit-code 1 --severity HIGH,CRITICAL "$IMAGE"'
+      }
+    }
+    stage('Push to ACR') {
+      steps {
+        withCredentials([usernamePassword(
+          credentialsId: 'acr-creds',
+          usernameVariable: 'ACR_USER',
+          passwordVariable: 'ACR_PASS'
+        )]) {
+          sh 'echo "$ACR_PASS" | docker login "$ACR_NAME" -u "$ACR_USER" --password-stdin'
+          sh 'docker push "$IMAGE"'
+        }
+      }
+    }
+    stage('Deploy with Helm') {
+      steps {
+        sh """
+          helm upgrade --install app-api ./charts/app-api \\
+            --namespace "\${TARGET_ENV}" \\
+            --create-namespace \\
+            --set image.repository="\${ACR_NAME}/app-api" \\
+            --set image.tag="\${BUILD_NUMBER}" \\
+            --atomic --timeout 5m
+        """
       }
     }
   }
 }`
+      },
+      {
+        filename: "main.tf",
+        language: "hcl",
+        label: "Representative Terraform Azure networking & AKS pattern",
+        code: `terraform {
+  required_version = ">= 1.7.0"
+  backend "azurerm" {
+    resource_group_name  = "rg-tfstate"
+    storage_account_name = "sttfstateprod"
+    container_name       = "tfstate"
+    key                  = "platform.tfstate"
+  }
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "~> 4.0"
     }
+  }
+}
+
+provider "azurerm" {
+  features {}
+}
+
+module "network" {
+  source              = "./modules/network"
+  environment         = terraform.workspace
+  resource_group_name = var.resource_group_name
+  location            = var.location
+  vnet_cidr           = var.vnet_cidr
+  aks_subnet_cidr     = var.aks_subnet_cidr
+}
+
+module "aks" {
+  source              = "./modules/aks"
+  environment         = terraform.workspace
+  resource_group_name = var.resource_group_name
+  location            = var.location
+  vnet_subnet_id      = module.network.aks_subnet_id
+  node_count          = var.node_count
+  vm_size             = var.vm_size
+  acr_id              = var.acr_id
+}`
+      }
+    ]
   },
   {
     id: "personal-portfolio",
-    name: "Personal Portfolio",
-    subtitle: "React, TypeScript & GitHub Pages CI/CD",
-    role: "Creator & Maintainer",
-    featured: true,
-    description:
-      "Responsive developer portfolio built with React, TypeScript, Tailwind CSS, Vite, and Framer Motion—automatically typechecked, built, and deployed to GitHub Pages via GitHub Actions on every push to main.",
-    tech: ["React", "TypeScript", "Tailwind CSS", "Vite", "Framer Motion", "GitHub Actions"],
-    highlights: [
-      "Automated CI/CD workflow runs npm ci, strict TypeScript checking, Vite build, and GitHub Pages deployment on every push to main.",
-      "Interactive DevOps case studies with custom SVG architecture diagrams, vertical mobile views, and copyable config snippets.",
-      "Accessible responsive layout with WAI-ARIA tab semantics, reduced-motion support, and WCAG AA contrast."
+    eyebrow: "Open Source · Frontend & CI/CD",
+    name: "Developer Portfolio & Automated Deployment",
+    subtitle: "React, TypeScript, Semantic Design Tokens & GitHub Actions",
+    context: "Public source code deployed to GitHub Pages",
+    previewKind: "web",
+    problem:
+      "Needed a fast, accessible, easy-to-maintain portfolio site with real dark/light design parity, keyboard navigation, and zero manual deployment steps.",
+    contribution:
+      "Designed and built the responsive React + TypeScript application using semantic CSS custom properties, WAI-ARIA tabs, interactive architecture diagrams, clean print resume styling, and automated GitHub Pages deployment.",
+    tech: [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Vite",
+      "Framer Motion",
+      "GitHub Actions"
     ],
-    flow: ["Git Push", "CI Install", "tsc + build", "Pages Upload", "Live"],
-    repoUrl: "https://github.com/Shyam-1952",
-    snippetLabel: "Actual repository workflow (.github/workflows/static.yml)",
-    snippet: {
-      filename: "static.yml",
-      language: "yaml",
-      code: `on:
+    highlights: [
+      "Strict TypeScript checking (tsc --noEmit) runs before every Vite production bundle inside GitHub Actions.",
+      "Semantic CSS custom properties power both obsidian dark mode and editorial paper light mode without brittle selector overrides.",
+      "Accessible WAI-ARIA tab patterns, keyboard command palette, reduced-motion respect, and dedicated print resume stylesheet."
+    ],
+    flow: ["Git Push", "npm ci", "tsc + vite build", "Upload Artifact", "GitHub Pages"],
+    repoUrl: "https://github.com/Shyam-1952/ShyamKumarJalamadula",
+    liveUrl: "https://shyam-1952.github.io/ShyamKumarJalamadula/",
+    snippets: [
+      {
+        filename: "static.yml",
+        language: "yaml",
+        label: "Actual repository workflow (.github/workflows/static.yml)",
+        code: `# Simple workflow for deploying static content to GitHub Pages
+name: Deploy static content to Pages
+
+on:
   push:
     branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
 jobs:
   deploy:
+    environment:
+      name: github-pages
+      url: \${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: '18' }
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: './dist' }
-      - uses: actions/deploy-pages@v4`
-    }
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './dist'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4`
+      }
+    ]
   }
 ];

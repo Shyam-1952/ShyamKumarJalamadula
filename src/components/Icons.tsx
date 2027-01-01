@@ -14,51 +14,6 @@ const baseProps: IconProps = {
   "aria-hidden": true
 };
 
-export const IconCloud = (props: IconProps) => (
-  <svg {...baseProps} {...props}>
-    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-  </svg>
-);
-
-export const IconGitBranch = (props: IconProps) => (
-  <svg {...baseProps} {...props}>
-    <line x1="6" x2="6" y1="3" y2="15" />
-    <circle cx="18" cy="6" r="3" />
-    <circle cx="6" cy="18" r="3" />
-    <path d="M18 9a9 9 0 0 1-9 9" />
-  </svg>
-);
-
-export const IconContainer = (props: IconProps) => (
-  <svg {...baseProps} {...props}>
-    <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-    <path d="m3.3 7 8.7 5 8.7-5" />
-    <path d="M12 22V12" />
-  </svg>
-);
-
-export const IconLayers = (props: IconProps) => (
-  <svg {...baseProps} {...props}>
-    <polygon points="12 2 2 7 12 12 22 7 12 2" />
-    <polyline points="2 17 12 22 22 17" />
-    <polyline points="2 12 12 17 22 12" />
-  </svg>
-);
-
-export const IconShield = (props: IconProps) => (
-  <svg {...baseProps} {...props}>
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-    <path d="m9 12 2 2 4-4" />
-  </svg>
-);
-
-export const IconTerminal = (props: IconProps) => (
-  <svg {...baseProps} {...props}>
-    <polyline points="4 17 10 11 4 5" />
-    <line x1="12" x2="20" y1="19" y2="19" />
-  </svg>
-);
-
 export const IconArrowUpRight = (props: IconProps) => (
   <svg {...baseProps} {...props}>
     <path d="M7 7h10v10" />
@@ -101,9 +56,9 @@ export const IconCheckCircle = (props: IconProps) => (
 
 export const IconMenu = (props: IconProps) => (
   <svg {...baseProps} {...props}>
-    <line x1="4" x2="20" y1="6" y2="6" />
+    <line x1="4" x2="20" y1="7" y2="7" />
     <line x1="4" x2="20" y1="12" y2="12" />
-    <line x1="4" x2="20" y1="18" y2="18" />
+    <line x1="4" x2="20" y1="17" y2="17" />
   </svg>
 );
 
@@ -134,24 +89,10 @@ export const IconMapPin = (props: IconProps) => (
   </svg>
 );
 
-export const IconBriefcase = (props: IconProps) => (
-  <svg {...baseProps} {...props}>
-    <rect width="20" height="14" x="2" y="7" rx="2" ry="2" />
-    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-  </svg>
-);
-
 export const IconCode = (props: IconProps) => (
   <svg {...baseProps} {...props}>
     <polyline points="16 18 22 12 16 6" />
     <polyline points="8 6 2 12 8 18" />
-  </svg>
-);
-
-export const IconEye = (props: IconProps) => (
-  <svg {...baseProps} {...props}>
-    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-    <circle cx="12" cy="12" r="3" />
   </svg>
 );
 
@@ -182,17 +123,29 @@ export const IconSearch = (props: IconProps) => (
   </svg>
 );
 
-export const IconPlay = (props: IconProps) => (
-  <svg {...baseProps} {...props}>
-    <polygon points="6 4 20 12 6 20 6 4" />
-  </svg>
-);
-
 export const IconDownload = (props: IconProps) => (
   <svg {...baseProps} {...props}>
     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
     <polyline points="7 10 12 15 17 10" />
     <line x1="12" x2="12" y1="15" y2="3" />
+  </svg>
+);
+
+export const IconFileText = (props: IconProps) => (
+  <svg {...baseProps} {...props}>
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+    <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+    <path d="M10 9H8" />
+    <path d="M16 13H8" />
+    <path d="M16 17H8" />
+  </svg>
+);
+
+export const IconGlobe = (props: IconProps) => (
+  <svg {...baseProps} {...props}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M2 12h20" />
+    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
   </svg>
 );
 
@@ -213,37 +166,49 @@ export const IconGitHub = (props: IconProps) => (
   </svg>
 );
 
+export const IconLinkedIn = (props: IconProps) => (
+  <svg
+    width={18}
+    height={18}
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    aria-hidden="true"
+    {...props}
+  >
+    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+  </svg>
+);
+
 export const BrandMark = (props: IconProps) => (
   <svg
     width={32}
     height={32}
-    viewBox="0 0 64 64"
+    viewBox="0 0 40 40"
     fill="none"
     aria-hidden="true"
     {...props}
   >
-    <rect width="64" height="64" rx="16" fill="#0B1120" />
     <rect
-      x="1.5"
-      y="1.5"
-      width="61"
-      height="61"
-      rx="14.5"
-      stroke="#38BDF8"
-      strokeOpacity="0.4"
-      strokeWidth="3"
+      x="1"
+      y="1"
+      width="38"
+      height="38"
+      rx="9"
+      fill="var(--surface-elevated)"
+      stroke="var(--border-strong)"
+      strokeWidth="1.25"
     />
     <text
-      x="13"
-      y="42"
-      fill="#38BDF8"
+      x="8.5"
+      y="26"
+      fill="var(--ink)"
       fontFamily="'Plus Jakarta Sans', Inter, system-ui, sans-serif"
       fontWeight="800"
-      fontSize="27"
-      letterSpacing="-1"
+      fontSize="16"
+      letterSpacing="-0.04em"
     >
       SK
     </text>
-    <rect x="37" y="47" width="14" height="3.5" rx="1.75" fill="#34D399" />
+    <circle cx="31" cy="24.5" r="2.25" fill="var(--accent)" />
   </svg>
 );

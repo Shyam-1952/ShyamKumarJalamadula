@@ -10,12 +10,28 @@ type CodeBlockProps = {
 
 type TokenRule = {
   pattern: RegExp;
-  className: string;
+  colorVar: string;
+  weight?: string;
 };
 
 const KEYWORDS: Record<CodeBlockProps["language"], Set<string>> = {
   yaml: new Set(["true", "false", "null", "yes", "no", "on", "off"]),
-  hcl: new Set(["module", "resource", "variable", "locals", "output", "provider", "terraform", "data", "for_each", "true", "false"]),
+  hcl: new Set([
+    "module",
+    "resource",
+    "variable",
+    "locals",
+    "output",
+    "provider",
+    "terraform",
+    "data",
+    "for_each",
+    "backend",
+    "required_providers",
+    "features",
+    "true",
+    "false"
+  ]),
   groovy: new Set([
     "pipeline",
     "agent",
@@ -26,6 +42,9 @@ const KEYWORDS: Record<CodeBlockProps["language"], Set<string>> = {
     "steps",
     "withCredentials",
     "usernamePassword",
+    "withSonarQubeEnv",
+    "timeout",
+    "waitForQualityGate",
     "sh",
     "post",
     "always",
@@ -37,13 +56,13 @@ const KEYWORDS: Record<CodeBlockProps["language"], Set<string>> = {
 };
 
 const TOKEN_RULES: TokenRule[] = [
-  { pattern: /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/, className: "text-emerald-300" },
-  { pattern: /\$\{[^}]+\}|\$[A-Z_][A-Z0-9_]*/, className: "text-amber-300" },
-  { pattern: /\b\d+(?:\.\d+)*\b/, className: "text-purple-300" },
-  { pattern: /[A-Za-z_][A-Za-z0-9_.-]*(?=\s*:)/, className: "text-sky-300" },
-  { pattern: /[A-Za-z_][A-Za-z0-9_-]*(?=\s*=)/, className: "text-sky-200" },
-  { pattern: /[A-Za-z_][A-Za-z0-9_]*/, className: "" },
-  { pattern: /[{}\[\](),:=]+/, className: "text-slate-400" }
+  { pattern: /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/, colorVar: "var(--code-str)" },
+  { pattern: /\$\{\{?[^}]+\}?\}|\$[A-Z_][A-Z0-9_]*/, colorVar: "var(--code-var)" },
+  { pattern: /\b\d+(?:\.\d+)*\b/, colorVar: "var(--code-num)" },
+  { pattern: /[A-Za-z_][A-Za-z0-9_.-]*(?=\s*:)/, colorVar: "var(--code-key)" },
+  { pattern: /[A-Za-z_][A-Za-z0-9_-]*(?=\s*=)/, colorVar: "var(--code-key)" },
+  { pattern: /[A-Za-z_][A-Za-z0-9_]*/, colorVar: "var(--code-text)" },
+  { pattern: /[{}\[\](),:=]+/, colorVar: "var(--code-line)" }
 ];
 
 const MASTER_TOKEN_RE = new RegExp(
@@ -64,29 +83,31 @@ const tokenizeSegment = (
   while ((match = MASTER_TOKEN_RE.exec(text)) !== null) {
     if (match.index > lastIndex) {
       nodes.push(
-        <span key={`t-${keyOffset}-${lastIndex}`} className="text-slate-200">
+        <span key={`t-${keyOffset}-${lastIndex}`} style={{ color: "var(--code-text)" }}>
           {text.slice(lastIndex, match.index)}
         </span>
       );
     }
 
     const token = match[0];
-    let cls = "text-slate-200";
+    let color = "var(--code-text)";
+    let fontWeight: number | undefined;
     for (let i = 0; i < TOKEN_RULES.length; i++) {
       if (match[i + 1] !== undefined) {
         if (i === 5) {
-          cls = KEYWORDS[language].has(token)
-            ? "text-sky-300 font-medium"
-            : "text-slate-200";
+          if (KEYWORDS[language].has(token)) {
+            color = "var(--code-key)";
+            fontWeight = 500;
+          }
         } else {
-          cls = TOKEN_RULES[i].className;
+          color = TOKEN_RULES[i].colorVar;
         }
         break;
       }
     }
 
     nodes.push(
-      <span key={`k-${keyOffset}-${match.index}`} className={cls}>
+      <span key={`k-${keyOffset}-${match.index}`} style={{ color, fontWeight }}>
         {token}
       </span>
     );
@@ -95,7 +116,7 @@ const tokenizeSegment = (
 
   if (lastIndex < text.length) {
     nodes.push(
-      <span key={`r-${keyOffset}-${lastIndex}`} className="text-slate-200">
+      <span key={`r-${keyOffset}-${lastIndex}`} style={{ color: "var(--code-text)" }}>
         {text.slice(lastIndex)}
       </span>
     );
@@ -108,7 +129,6 @@ const highlightLine = (
   line: string,
   language: CodeBlockProps["language"]
 ): ReactNode => {
-  // Split trailing line comment while ignoring # or // inside quotes
   let inSingle = false;
   let inDouble = false;
   let commentIndex = -1;
@@ -131,14 +151,18 @@ const highlightLine = (
   }
 
   if (commentIndex === 0) {
-    return <span className="italic text-slate-400">{line}</span>;
+    return (
+      <span className="italic" style={{ color: "var(--code-comment)" }}>
+        {line}
+      </span>
+    );
   }
 
   if (commentIndex > 0) {
     return (
       <>
         {tokenizeSegment(line.slice(0, commentIndex), language, 0)}
-        <span className="italic text-slate-400">
+        <span className="italic" style={{ color: "var(--code-comment)" }}>
           {line.slice(commentIndex)}
         </span>
       </>
@@ -157,22 +181,28 @@ export const CodeBlock = ({
   const lines = code.split("\n");
 
   return (
-    <div className="keep-dark overflow-hidden rounded-xl border border-slate-800 bg-[#060a14]">
-      <div className="keep-dark-header flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/90 bg-slate-900/70 px-4 py-2.5">
+    <div className="code-plate overflow-hidden rounded-xl">
+      <div className="code-plate-header flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="rounded bg-sky-500/15 px-1.5 py-0.5 font-mono text-xs uppercase text-sky-300">
+          <span
+            className="rounded px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wide"
+            style={{
+              backgroundColor: "rgba(91, 162, 245, 0.14)",
+              color: "#7db7f8"
+            }}
+          >
             {language}
           </span>
-          <span className="truncate font-mono text-xs text-slate-100">
+          <span className="truncate font-mono text-xs font-medium text-[#e6e8ec]">
             {filename}
           </span>
           {label && (
-            <span className="hidden truncate rounded border border-slate-700/80 bg-slate-800/60 px-2 py-0.5 font-mono text-xs text-slate-300 md:inline">
-              {label}
+            <span className="hidden truncate font-mono text-[11px] text-[#9aa1ae] md:inline">
+              · {label}
             </span>
           )}
         </div>
-        <CopyButton value={code} label={`Copy ${filename} snippet`} />
+        <CopyButton value={code} label={`Copy ${filename} snippet`} tone="code" />
       </div>
       <div className="overflow-x-auto p-4">
         <pre className="font-mono text-xs leading-6 sm:text-[13px]">
@@ -181,7 +211,8 @@ export const CodeBlock = ({
               <div key={`${idx}-${line.slice(0, 12)}`} className="flex">
                 <span
                   aria-hidden="true"
-                  className="mr-4 w-5 shrink-0 select-none text-right text-slate-500"
+                  className="tabular-nums mr-4 w-6 shrink-0 select-none text-right"
+                  style={{ color: "var(--code-line)" }}
                 >
                   {idx + 1}
                 </span>

@@ -25,6 +25,12 @@ export function useTheme() {
     const root = document.documentElement;
     root.setAttribute("data-theme", theme);
     root.classList.toggle("dark", theme === "dark");
+
+    const metaTheme = document.getElementById("meta-theme-color");
+    if (metaTheme) {
+      metaTheme.setAttribute("content", theme === "light" ? "#FAF9F6" : "#0C0E11");
+    }
+
     try {
       window.localStorage.setItem(STORAGE_KEY, theme);
     } catch {
