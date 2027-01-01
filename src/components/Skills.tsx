@@ -6,7 +6,12 @@ import {
   type SkillGroupKey
 } from "../data/skills";
 import { handleTabKeyDown } from "../utils/tabs";
-import { fadeUp } from "./MotionPrimitives";
+import {
+  EASE_OUT,
+  RuleDraw,
+  SPRING_INDICATOR,
+  fadeUp
+} from "./MotionPrimitives";
 
 const SKILL_KEYS = skillFilters.map((f) => f.key);
 
@@ -22,15 +27,17 @@ export const Skills = () => {
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="scroll-mt-14 border-t border-border py-20 sm:py-24"
+      className="scroll-mt-14 py-20 sm:py-24"
     >
       <div className="container-page space-y-8">
+        <RuleDraw />
+
         <motion.div
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: "some" }}
-          className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+          className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between"
         >
           <div className="space-y-1.5">
             <h2 id="skills-heading" className="text-xl font-semibold text-fg sm:text-2xl">
@@ -44,7 +51,7 @@ export const Skills = () => {
           <div
             role="tablist"
             aria-label="Filter skills by category"
-            className="no-print flex flex-wrap gap-4 border-b border-border sm:border-b-0"
+            className="no-print flex flex-wrap gap-5 border-b border-border sm:border-b-0"
           >
             {skillFilters.map((item) => {
               const active = filter === item.key;
@@ -61,13 +68,17 @@ export const Skills = () => {
                   onKeyDown={(e) =>
                     handleTabKeyDown(e, SKILL_KEYS, item.key, setFilter, "skills-tab")
                   }
-                  className={`relative pb-2 text-xs font-medium transition-colors sm:pb-1 ${
+                  className={`relative pb-2 text-xs font-medium transition-colors duration-200 sm:pb-1 ${
                     active ? "text-fg" : "text-fg-muted hover:text-fg"
                   }`}
                 >
                   {item.label}
                   {active && (
-                    <span className="absolute inset-x-0 bottom-[-1px] h-[2px] rounded-full bg-accent sm:bottom-[-4px]" />
+                    <motion.span
+                      layoutId="skills-filter-underline"
+                      transition={SPRING_INDICATOR}
+                      className="absolute inset-x-0 bottom-[-1px] h-[2px] rounded-full bg-accent sm:bottom-[-4px]"
+                    />
                   )}
                 </button>
               );
@@ -82,14 +93,18 @@ export const Skills = () => {
           className="divide-y divide-border border-y border-border"
         >
           <AnimatePresence mode="popLayout">
-            {visible.map((category) => (
+            {visible.map((category, rowIdx) => (
               <motion.div
                 layout
                 key={category.id}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.16 }}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{
+                  duration: 0.28,
+                  delay: rowIdx * 0.03,
+                  ease: EASE_OUT
+                }}
                 className="grid gap-3 py-5 md:grid-cols-12 md:items-start md:gap-8"
               >
                 <div className="md:col-span-4">
@@ -103,7 +118,10 @@ export const Skills = () => {
 
                 <ul className="flex flex-wrap gap-1.5 md:col-span-8">
                   {category.items.map((item) => (
-                    <li key={item} className="tag">
+                    <li
+                      key={item}
+                      className="tag transition-colors duration-150 hover:border-border-strong hover:text-fg"
+                    >
                       {item}
                     </li>
                   ))}

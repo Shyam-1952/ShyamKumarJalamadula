@@ -4,7 +4,12 @@ import { caseStudies } from "../data/caseStudies";
 import { handleTabKeyDown } from "../utils/tabs";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { CodeBlock } from "./CodeBlock";
-import { fadeUp } from "./MotionPrimitives";
+import {
+  EASE_OUT,
+  RuleDraw,
+  SPRING_INDICATOR,
+  fadeUp
+} from "./MotionPrimitives";
 
 type ViewMode = "overview" | "architecture" | "config";
 
@@ -35,15 +40,17 @@ export const CaseStudies = () => {
     <section
       id="case-studies"
       aria-labelledby="case-studies-heading"
-      className="scroll-mt-14 border-t border-border py-20 sm:py-24"
+      className="scroll-mt-14 py-20 sm:py-24"
     >
       <div className="container-page space-y-8">
+        <RuleDraw />
+
         <motion.div
           variants={fadeUp}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: "some" }}
-          className="space-y-1.5"
+          className="space-y-1.5 pt-2"
         >
           <h2 id="case-studies-heading" className="text-xl font-semibold text-fg sm:text-2xl">
             Case studies
@@ -53,8 +60,12 @@ export const CaseStudies = () => {
           </p>
         </motion.div>
 
-        {/* Case study selector */}
-        <div
+        {/* Case study selector with smooth spring active highlight */}
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: "some" }}
           role="tablist"
           aria-label="Choose a case study"
           className="no-print grid gap-3 sm:grid-cols-2"
@@ -62,11 +73,12 @@ export const CaseStudies = () => {
           {caseStudies.map((cs) => {
             const selected = cs.id === selectedId;
             return (
-              <button
+              <motion.button
                 key={cs.id}
                 id={`cs-tab-${cs.id}`}
                 type="button"
                 role="tab"
+                whileTap={{ scale: 0.99 }}
                 tabIndex={selected ? 0 : -1}
                 aria-selected={selected}
                 aria-controls="cs-workbench-panel"
@@ -74,7 +86,7 @@ export const CaseStudies = () => {
                 onKeyDown={(e) =>
                   handleTabKeyDown(e, CASE_STUDY_IDS, cs.id, selectStudy, "cs-tab")
                 }
-                className={`rounded-lg border p-4 text-left transition-colors ${
+                className={`relative rounded-lg border p-4 text-left transition-colors duration-200 ${
                   selected
                     ? "border-accent bg-surface"
                     : "border-border bg-bg hover:border-border-strong"
@@ -94,16 +106,20 @@ export const CaseStudies = () => {
                 <p className="mt-1 text-xs leading-relaxed text-fg-muted">
                   {cs.summary}
                 </p>
-              </button>
+              </motion.button>
             );
           })}
-        </div>
+        </motion.div>
 
-        {/* Clean workbench */}
-        <div
+        {/* Workbench with sliding segmented view indicator */}
+        <motion.div
           id="cs-workbench-panel"
           role="tabpanel"
           aria-labelledby={`cs-tab-${selectedId}`}
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: "some" }}
           className="space-y-6 rounded-lg border border-border bg-bg p-5 sm:p-7"
         >
           <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
@@ -130,12 +146,17 @@ export const CaseStudies = () => {
                     onKeyDown={(e) =>
                       handleTabKeyDown(e, VIEW_MODE_IDS, mode.id, setViewMode, "cs-mode-tab")
                     }
-                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                      activeMode
-                        ? "bg-bg text-fg shadow-sm"
-                        : "text-fg-muted hover:text-fg"
+                    className={`relative z-10 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                      activeMode ? "text-fg" : "text-fg-muted hover:text-fg"
                     }`}
                   >
+                    {activeMode && (
+                      <motion.span
+                        layoutId="cs-mode-indicator"
+                        transition={SPRING_INDICATOR}
+                        className="absolute inset-0 -z-10 rounded-md bg-bg shadow-sm"
+                      />
+                    )}
                     {mode.label}
                   </button>
                 );
@@ -153,10 +174,10 @@ export const CaseStudies = () => {
               {viewMode === "overview" && (
                 <motion.div
                   key={`${active.id}-overview`}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15 }}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.22, ease: EASE_OUT }}
                   className="space-y-6"
                 >
                   <dl className="grid gap-4 border-b border-border pb-6 sm:grid-cols-3">
@@ -201,7 +222,7 @@ export const CaseStudies = () => {
                             key={step}
                             className="flex items-start gap-3 text-sm leading-relaxed text-fg-secondary"
                           >
-                            <span className="tabular-nums font-mono text-xs text-fg-muted pt-0.5">
+                            <span className="tabular-nums pt-0.5 font-mono text-xs text-fg-muted">
                               {i + 1}.
                             </span>
                             <span>{step}</span>
@@ -216,10 +237,10 @@ export const CaseStudies = () => {
               {viewMode === "architecture" && (
                 <motion.div
                   key={`${active.id}-arch`}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15 }}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.24, ease: EASE_OUT }}
                   className="space-y-3"
                 >
                   <p className="text-sm text-fg-muted">
@@ -233,10 +254,10 @@ export const CaseStudies = () => {
               {viewMode === "config" && currentSnippet && (
                 <motion.div
                   key={`${active.id}-config`}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15 }}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.22, ease: EASE_OUT }}
                   className="space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -245,36 +266,54 @@ export const CaseStudies = () => {
                     </p>
                     {active.snippets.length > 1 && (
                       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Configuration files">
-                        {active.snippets.map((snip, idx) => (
-                          <button
-                            key={snip.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={idx === snippetIdx}
-                            onClick={() => setSnippetIdx(idx)}
-                            className={`h-8 rounded-md border px-3 font-mono text-xs transition-colors ${
-                              idx === snippetIdx
-                                ? "border-accent bg-surface text-accent"
-                                : "border-border bg-bg text-fg-muted hover:text-fg"
-                            }`}
-                          >
-                            {snip.filename}
-                          </button>
-                        ))}
+                        {active.snippets.map((snip, idx) => {
+                          const selected = idx === snippetIdx;
+                          return (
+                            <button
+                              key={snip.id}
+                              type="button"
+                              role="tab"
+                              aria-selected={selected}
+                              onClick={() => setSnippetIdx(idx)}
+                              className={`relative isolate h-8 rounded-md px-3 font-mono text-xs transition-colors ${
+                                selected ? "text-fg" : "text-fg-muted hover:text-fg"
+                              }`}
+                            >
+                              {selected && (
+                                <motion.span
+                                  layoutId="cs-file-pill"
+                                  transition={SPRING_INDICATOR}
+                                  className="absolute inset-0 -z-10 rounded-md border border-border-strong bg-surface"
+                                />
+                              )}
+                              {snip.filename}
+                            </button>
+                          );
+                        })}
                       </div>
                     )}
                   </div>
-                  <CodeBlock
-                    filename={currentSnippet.filename}
-                    language={currentSnippet.language}
-                    code={currentSnippet.code}
-                    label={currentSnippet.label}
-                  />
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentSnippet.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.18, ease: EASE_OUT }}
+                    >
+                      <CodeBlock
+                        filename={currentSnippet.filename}
+                        language={currentSnippet.language}
+                        code={currentSnippet.code}
+                        label={currentSnippet.label}
+                      />
+                    </motion.div>
+                  </AnimatePresence>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

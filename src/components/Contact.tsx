@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "framer-motion";
 import { useState, type FormEvent } from "react";
 import { profile } from "../data/profile";
 import { copyToClipboard } from "../utils/clipboard";
@@ -11,6 +12,7 @@ import {
   IconMail,
   IconPhone
 } from "./Icons";
+import { EASE_OUT, RuleDraw, fadeUp } from "./MotionPrimitives";
 
 const DEFAULT_SUBJECT = `Opportunity — ${profile.focusArea}`;
 
@@ -160,10 +162,18 @@ export const Contact = () => {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="scroll-mt-14 border-t border-border py-20 sm:py-24"
+      className="scroll-mt-14 py-20 sm:py-24"
     >
       <div className="container-page space-y-8">
-        <div className="space-y-1.5">
+        <RuleDraw />
+
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: "some" }}
+          className="space-y-1.5 pt-2"
+        >
           <h2 id="contact-heading" className="text-xl font-semibold text-fg sm:text-2xl">
             Contact
           </h2>
@@ -171,9 +181,15 @@ export const Contact = () => {
             Open to software support, Azure infrastructure, DevOps, and platform
             engineering opportunities.
           </p>
-        </div>
+        </motion.div>
 
-        <div className="grid gap-10 md:grid-cols-12 md:gap-12">
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: "some" }}
+          className="grid gap-10 md:grid-cols-12 md:gap-12"
+        >
           <form
             onSubmit={handleSubmit}
             className="no-print space-y-4 md:col-span-7"
@@ -296,18 +312,25 @@ export const Contact = () => {
               </button>
             </div>
 
-            {feedback && (
-              <p
-                role="status"
-                aria-live="polite"
-                className={`inline-flex items-center gap-1.5 text-xs font-medium ${
-                  feedback.type === "error" ? "text-[var(--warn)]" : "text-positive"
-                }`}
-              >
-                {feedback.type === "success" && <IconCheck className="h-3.5 w-3.5" />}
-                <span>{feedback.text}</span>
-              </p>
-            )}
+            <AnimatePresence mode="wait">
+              {feedback && (
+                <motion.p
+                  key={feedback.text}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18, ease: EASE_OUT }}
+                  role="status"
+                  aria-live="polite"
+                  className={`inline-flex items-center gap-1.5 text-xs font-medium ${
+                    feedback.type === "error" ? "text-[var(--warn)]" : "text-positive"
+                  }`}
+                >
+                  {feedback.type === "success" && <IconCheck className="h-3.5 w-3.5" />}
+                  <span>{feedback.text}</span>
+                </motion.p>
+              )}
+            </AnimatePresence>
           </form>
 
           <dl className="divide-y divide-border self-start border-y border-border md:col-span-5">
@@ -404,7 +427,7 @@ export const Contact = () => {
               </div>
             </div>
           </dl>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

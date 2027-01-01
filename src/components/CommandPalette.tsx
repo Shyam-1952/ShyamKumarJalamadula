@@ -16,7 +16,7 @@ import {
   IconSun,
   IconX
 } from "./Icons";
-import { EASE_UI } from "./MotionPrimitives";
+import { EASE_OUT, SPRING_INDICATOR } from "./MotionPrimitives";
 
 type CommandPaletteProps = {
   open: boolean;
@@ -222,7 +222,7 @@ export const CommandPalette = ({
             initial={{ opacity: 0, scale: 0.98, y: -6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: -6 }}
-            transition={{ duration: 0.16, ease: EASE_UI }}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
             onClick={(e) => e.stopPropagation()}
             onKeyDown={handleKeyDown}
             className="w-full max-w-lg overflow-hidden rounded-xl border border-border-strong bg-bg shadow-2xl"
@@ -270,12 +270,19 @@ export const CommandPalette = ({
                         aria-selected={selected}
                         onMouseEnter={() => setActiveIndex(idx)}
                         onClick={item.action}
-                        className={`flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
+                        className={`relative isolate flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
                           selected
-                            ? "bg-surface-hover text-fg"
-                            : "text-fg-secondary hover:bg-surface-hover hover:text-fg"
+                            ? "text-fg"
+                            : "text-fg-secondary hover:text-fg"
                         }`}
                       >
+                        {selected && (
+                          <motion.span
+                            layoutId="palette-active-row"
+                            transition={SPRING_INDICATOR}
+                            className="absolute inset-0 -z-10 rounded-lg bg-surface-hover"
+                          />
+                        )}
                         <span className="flex min-w-0 items-center gap-2.5">
                           <span className="shrink-0 text-fg-muted">
                             {renderIcon(item)}

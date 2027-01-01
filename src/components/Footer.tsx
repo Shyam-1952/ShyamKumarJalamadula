@@ -1,11 +1,19 @@
+import { motion } from "framer-motion";
 import { navLinks, profile } from "../data/profile";
 import { IconArrowUp, IconGitHub, IconLinkedIn } from "./Icons";
+import { EASE_OUT } from "./MotionPrimitives";
 
 export const Footer = () => {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border bg-bg">
+    <motion.footer
+      initial={{ opacity: 0, y: 10 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.45, ease: EASE_OUT }}
+      className="border-t border-border bg-bg"
+    >
       <div className="container-page flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <p className="text-sm font-medium text-fg">{profile.name}</p>
@@ -53,13 +61,13 @@ export const Footer = () => {
             <a
               href="#top"
               aria-label="Back to top"
-              className="icon-btn h-8 w-8"
+              className="icon-btn group h-8 w-8"
             >
-              <IconArrowUp className="h-3.5 w-3.5" />
+              <IconArrowUp className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
             </a>
           </div>
         </div>
       </div>
-    </footer>
+    </motion.footer>
   );
 };

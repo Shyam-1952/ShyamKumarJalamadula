@@ -1,8 +1,15 @@
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring
+} from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { navLinks, profile } from "../data/profile";
 import type { Theme } from "../utils/useTheme";
 import { BrandMark, IconMenu, IconMoon, IconSearch, IconSun, IconX } from "./Icons";
+import { EASE_OUT, SPRING_INDICATOR } from "./MotionPrimitives";
 
 type NavbarProps = {
   theme: Theme;
@@ -22,6 +29,14 @@ export const Navbar = ({
   const [scrolled, setScrolled] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const scrollLockRef = useRef<number>(0);
+
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const progressX = useSpring(scrollYProgress, {
+    stiffness: 280,
+    damping: 36,
+    restDelta: 0.001
+  });
 
   const handleNavClick = (id: string) => {
     setActiveId(id);
@@ -91,9 +106,12 @@ export const Navbar = ({
   }, [mobileOpen]);
 
   return (
-    <header
+    <motion.header
+      initial={reduced ? false : { y: -12, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.42, ease: EASE_OUT }}
       style={{ backgroundColor: "var(--nav-bg)" }}
-      className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-colors ${
+      className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-colors duration-200 ${
         scrolled || mobileOpen ? "border-border" : "border-transparent"
       }`}
     >
@@ -104,14 +122,16 @@ export const Navbar = ({
         <a
           href="#top"
           onClick={() => handleNavClick("")}
-          className="inline-flex min-w-0 shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-fg transition-opacity hover:opacity-80"
+          className="group inline-flex min-w-0 shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-fg transition-opacity hover:opacity-85"
         >
-          <BrandMark className="h-7 w-7 shrink-0" />
+          <span className="transition-transform duration-200 group-hover:scale-105">
+            <BrandMark className="h-7 w-7 shrink-0" />
+          </span>
           <span className="hidden truncate sm:inline">{profile.name}</span>
           <span className="sm:hidden">Shyam Kumar</span>
         </a>
 
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="hidden items-center gap-1 md:flex">
           {navLinks.map((link) => {
             const isActive = activeId === link.id;
             return (
@@ -119,10 +139,17 @@ export const Navbar = ({
                 key={link.id}
                 href={link.href}
                 onClick={() => handleNavClick(link.id)}
-                className={`text-[13px] font-medium transition-colors ${
+                className={`relative isolate rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors duration-200 ${
                   isActive ? "text-fg" : "text-fg-muted hover:text-fg"
                 }`}
               >
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    transition={SPRING_INDICATOR}
+                    className="absolute inset-0 -z-10 rounded-md bg-surface-hover"
+                  />
+                )}
                 {link.label}
               </a>
             );
@@ -145,9 +172,20 @@ export const Navbar = ({
             onClick={onToggleTheme}
             aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-            className="icon-btn"
+            className="icon-btn relative overflow-hidden"
           >
-            {theme === "dark" ? <IconSun /> : <IconMoon />}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={theme}
+                initial={reduced ? false : { opacity: 0, rotate: -35, scale: 0.7 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={reduced ? undefined : { opacity: 0, rotate: 35, scale: 0.7 }}
+                transition={{ duration: 0.18, ease: EASE_OUT }}
+                className="inline-flex"
+              >
+                {theme === "dark" ? <IconSun /> : <IconMoon />}
+              </motion.span>
+            </AnimatePresence>
           </button>
 
           <button
@@ -159,10 +197,30 @@ export const Navbar = ({
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             className="icon-btn md:hidden"
           >
-            {mobileOpen ? <IconX /> : <IconMenu />}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={mobileOpen ? "close" : "open"}
+                initial={reduced ? false : { opacity: 0, scale: 0.75 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={reduced ? undefined : { opacity: 0, scale: 0.75 }}
+                transition={{ duration: 0.14 }}
+                className="inline-flex"
+              >
+                {mobileOpen ? <IconX /> : <IconMenu />}
+              </motion.span>
+            </AnimatePresence>
           </button>
         </div>
       </nav>
+
+      {/* Subtle scroll progress rule along navbar bottom edge */}
+      {!reduced && (
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: progressX, transformOrigin: "0% 50%" }}
+          className="pointer-events-none h-[1.5px] w-full bg-accent/80"
+        />
+      )}
 
       <AnimatePresence>
         {mobileOpen && (
@@ -171,16 +229,19 @@ export const Navbar = ({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
+            transition={{ duration: 0.24, ease: EASE_OUT }}
             className="overflow-hidden border-t border-border bg-bg md:hidden"
           >
             <div className="container-page flex flex-col gap-1 py-4">
-              {navLinks.map((link) => {
+              {navLinks.map((link, idx) => {
                 const isActive = activeId === link.id;
                 return (
-                  <a
+                  <motion.a
                     key={link.id}
                     href={link.href}
+                    initial={reduced ? false : { opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: idx * 0.035, duration: 0.22, ease: EASE_OUT }}
                     onClick={() => handleNavClick(link.id)}
                     className={`rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                       isActive
@@ -189,11 +250,14 @@ export const Navbar = ({
                     }`}
                   >
                     {link.label}
-                  </a>
+                  </motion.a>
                 );
               })}
-              <button
+              <motion.button
                 type="button"
+                initial={reduced ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: navLinks.length * 0.035, duration: 0.22, ease: EASE_OUT }}
                 onClick={() => {
                   setMobileOpen(false);
                   onOpenPalette();
@@ -202,11 +266,11 @@ export const Navbar = ({
               >
                 <IconSearch />
                 <span>Quick actions</span>
-              </button>
+              </motion.button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </motion.header>
   );
 };

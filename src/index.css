@@ -109,19 +109,24 @@ html[data-theme="light"] {
     @apply mx-auto w-full max-w-5xl px-5 sm:px-8;
   }
 
-  /* Consistent button system — uniform heights & radii */
+  /* Consistent button system — uniform heights, radii & crisp tactile press */
   .btn-primary {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-[opacity,transform,background-color] duration-200 active:scale-[0.98];
     background-color: var(--fg);
     color: var(--bg);
   }
 
   .btn-primary:hover {
-    opacity: 0.88;
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0) scale(0.98);
   }
 
   .btn-secondary {
-    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors;
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium transition-[background-color,border-color,transform] duration-200;
     border-color: var(--border-strong);
     background-color: var(--bg);
     color: var(--fg);
@@ -129,10 +134,15 @@ html[data-theme="light"] {
 
   .btn-secondary:hover {
     background-color: var(--surface-hover);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary:active {
+    transform: translateY(0) scale(0.98);
   }
 
   .btn-sm {
-    @apply inline-flex h-8 items-center justify-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors;
+    @apply inline-flex h-8 items-center justify-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-[background-color,border-color,color,transform] duration-150;
     border-color: var(--border-strong);
     background-color: var(--bg);
     color: var(--fg-secondary);
@@ -143,8 +153,12 @@ html[data-theme="light"] {
     color: var(--fg);
   }
 
+  .btn-sm:active {
+    transform: scale(0.97);
+  }
+
   .icon-btn {
-    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors;
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-[background-color,border-color,color,transform] duration-150;
     border-color: var(--border);
     background-color: transparent;
     color: var(--fg-muted);
@@ -154,6 +168,10 @@ html[data-theme="light"] {
     border-color: var(--border-strong);
     background-color: var(--surface-hover);
     color: var(--fg);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.95);
   }
 
   .input-field {

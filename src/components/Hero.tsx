@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { heroMetrics, profile } from "../data/profile";
 import {
   IconArrowRight,
@@ -6,9 +6,18 @@ import {
   IconGitHub,
   IconLinkedIn
 } from "./Icons";
-import { EASE_UI } from "./MotionPrimitives";
+import {
+  EASE_OUT,
+  Magnetic,
+  MaskedText,
+  RuleDraw,
+  staggerContainer,
+  staggerItem
+} from "./MotionPrimitives";
 
 export const Hero = () => {
+  const reduced = useReducedMotion();
+
   const handleResume = () => {
     if (profile.resumePdfUrl) {
       window.open(profile.resumePdfUrl, "_blank", "noopener,noreferrer");
@@ -34,50 +43,76 @@ export const Hero = () => {
           </p>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: EASE_UI }}
-          className="max-w-3xl space-y-6"
-        >
-          {/* Quiet availability indicator */}
-          <div className="inline-flex items-center gap-2 text-xs font-medium text-fg-muted">
+        {/* Coordinated opening sequence (~850ms total, zero artificial delay) */}
+        <div className="max-w-3xl space-y-6">
+          <motion.div
+            initial={reduced ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, delay: 0.04, ease: EASE_OUT }}
+            className="inline-flex items-center gap-2 text-xs font-medium text-fg-muted"
+          >
             <span
-              className="h-1.5 w-1.5 rounded-full bg-positive"
+              className="relative flex h-2 w-2 items-center justify-center"
               aria-hidden="true"
-            />
+            >
+              {!reduced && (
+                <motion.span
+                  animate={{ scale: [1, 2, 1], opacity: [0.55, 0, 0.55] }}
+                  transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+                  className="absolute inline-flex h-full w-full rounded-full bg-positive"
+                />
+              )}
+              <span className="relative h-1.5 w-1.5 rounded-full bg-positive" />
+            </span>
             <span>{profile.availability}</span>
             <span aria-hidden="true">·</span>
             <span>{profile.location}</span>
-          </div>
+          </motion.div>
 
-          {/* Primary identity & value proposition */}
           <div className="space-y-3">
             <h1 className="text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-fg sm:text-4xl lg:text-[2.75rem]">
-              {profile.name}
+              <MaskedText immediate delay={0.08}>
+                {profile.name}
+              </MaskedText>
             </h1>
-            <p className="text-lg font-medium leading-snug text-fg-muted sm:text-xl">
+            <motion.p
+              initial={reduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.48, delay: 0.2, ease: EASE_OUT }}
+              className="text-lg font-medium leading-snug text-fg-muted sm:text-xl"
+            >
               {profile.roleTitle} — {profile.focusArea}
-            </p>
+            </motion.p>
           </div>
 
-          <p className="max-w-[60ch] text-[15px] leading-[1.7] text-fg-secondary sm:text-base">
+          <motion.p
+            initial={reduced ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.28, ease: EASE_OUT }}
+            className="max-w-[60ch] text-[15px] leading-[1.7] text-fg-secondary sm:text-base"
+          >
             {profile.summary}
-          </p>
+          </motion.p>
 
-          {/* Consistent height CTA group */}
-          <div className="no-print flex flex-wrap items-center gap-3 pt-1">
-            <a href="#case-studies" className="btn-primary">
-              <span>View case studies</span>
-              <IconArrowRight />
-            </a>
+          <motion.div
+            initial={reduced ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.48, delay: 0.36, ease: EASE_OUT }}
+            className="no-print flex flex-wrap items-center gap-3 pt-1"
+          >
+            <Magnetic>
+              <a href="#case-studies" className="btn-primary group">
+                <span>View case studies</span>
+                <IconArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" />
+              </a>
+            </Magnetic>
 
             <button
               type="button"
               onClick={handleResume}
-              className="btn-secondary"
+              className="btn-secondary group"
             >
-              <IconDownload />
+              <IconDownload className="transition-transform duration-200 group-hover:translate-y-0.5" />
               <span>{profile.resumePdfUrl ? "Download resume" : "Save resume"}</span>
             </button>
 
@@ -104,13 +139,25 @@ export const Hero = () => {
                 <IconLinkedIn />
               </a>
             )}
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
 
-        {/* Grounded 3-column summary row */}
-        <dl className="mt-14 grid gap-8 border-t border-border pt-8 sm:mt-16 sm:grid-cols-3">
+        {/* Hairline sweep + staggered summary metrics */}
+        <RuleDraw className="mt-14 sm:mt-16" delay={0.42} />
+
+        <motion.dl
+          variants={staggerContainer}
+          initial={reduced ? false : "hidden"}
+          animate="visible"
+          transition={{ delayChildren: 0.48 }}
+          className="grid gap-8 pt-8 sm:grid-cols-3"
+        >
           {heroMetrics.map((metric) => (
-            <div key={metric.label} className="space-y-1">
+            <motion.div
+              key={metric.label}
+              variants={staggerItem}
+              className="space-y-1"
+            >
               <dd className="tabular-nums text-2xl font-semibold tracking-[-0.025em] text-fg sm:text-[1.75rem]">
                 {metric.value}
               </dd>
@@ -120,9 +167,9 @@ export const Hero = () => {
               <p className="text-xs leading-relaxed text-fg-muted">
                 {metric.detail}
               </p>
-            </div>
+            </motion.div>
           ))}
-        </dl>
+        </motion.dl>
       </div>
     </section>
   );
