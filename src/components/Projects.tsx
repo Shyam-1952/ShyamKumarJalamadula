@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { projects, type Project } from "../data/projects";
+import { BrandIcon } from "./BrandIcons";
 import { CodeBlock } from "./CodeBlock";
 import { IconArrowUpRight, IconCode, IconGitHub, IconX } from "./Icons";
 import {
@@ -241,9 +242,10 @@ export const Projects = () => {
                       {project.tech.map((t) => (
                         <li
                           key={t}
-                          className="tag transition-colors duration-150 hover:border-border-strong hover:text-fg"
+                          className="tag transition-colors duration-150 hover:border-accent hover:text-fg"
                         >
-                          {t}
+                          <BrandIcon name={t} className="h-3.5 w-3.5" colored />
+                          <span>{t}</span>
                         </li>
                       ))}
                     </ul>

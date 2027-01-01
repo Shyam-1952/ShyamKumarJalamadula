@@ -24,6 +24,7 @@ type CommandPaletteProps = {
   theme: Theme;
   onToggleTheme: () => void;
   onNavigate: (id: string) => void;
+  onReplayIntro: () => void;
 };
 
 type CommandItem = {
@@ -41,7 +42,8 @@ export const CommandPalette = ({
   onClose,
   theme,
   onToggleTheme,
-  onNavigate
+  onNavigate,
+  onReplayIntro
 }: CommandPaletteProps) => {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -110,6 +112,19 @@ export const CommandPalette = ({
         }
       },
       {
+        id: "action-replay-rings",
+        group: "Actions",
+        label: "Replay Ten Infrastructure Rings intro",
+        hint: "3D rings",
+        keywords: "intro ten rings animation replay opening cinematic",
+        icon: "nav",
+        action: () => {
+          onClose();
+          window.scrollTo({ top: 0, behavior: "auto" });
+          window.setTimeout(onReplayIntro, 80);
+        }
+      },
+      {
         id: "action-github",
         group: "Actions",
         label: "Open GitHub profile",
@@ -138,7 +153,7 @@ export const CommandPalette = ({
           ]
         : [])
     ],
-    [copiedEmail, onClose, onNavigate, onToggleTheme, theme]
+    [copiedEmail, onClose, onNavigate, onReplayIntro, onToggleTheme, theme]
   );
 
   const filtered = useMemo(() => {

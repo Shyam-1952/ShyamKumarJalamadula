@@ -27,6 +27,7 @@ export const CaseStudies = () => {
   const [selectedId, setSelectedId] = useState(caseStudies[0].id);
   const [viewMode, setViewMode] = useState<ViewMode>("overview");
   const [snippetIdx, setSnippetIdx] = useState(0);
+  const [diagramRunKey, setDiagramRunKey] = useState(0);
 
   const active = caseStudies.find((cs) => cs.id === selectedId) ?? caseStudies[0];
   const currentSnippet = active.snippets[snippetIdx] ?? active.snippets[0];
@@ -238,11 +239,20 @@ export const CaseStudies = () => {
                   transition={{ duration: 0.24, ease: MOTION.ease }}
                   className="space-y-3"
                 >
-                  <p className="text-sm text-fg-muted">
-                    End-to-end delivery flow and environment boundaries. Stacks
-                    vertically on smaller screens.
-                  </p>
-                  <ArchitectureDiagram id={active.id} />
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm text-fg-muted">
+                      End-to-end delivery flow and environment boundaries. Stacks
+                      vertically on smaller screens.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setDiagramRunKey((k) => k + 1)}
+                      className="no-print btn-sm font-mono"
+                    >
+                      Replay flow
+                    </button>
+                  </div>
+                  <ArchitectureDiagram key={`${active.id}-${diagramRunKey}`} id={active.id} />
                 </motion.div>
               )}
 

@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { focusAreas } from "../data/experience";
 import { aboutCopy, certifications, education } from "../data/profile";
+import { DevOpsTerminal } from "./DevOpsTerminal";
 import {
   DirectionalRule,
   HeadingReveal,
@@ -12,7 +13,7 @@ import {
 
 const staggerList = makeStagger(MOTION.stagger.list, 0.04);
 
-export const About = () => {
+export const About = ({ onReplayIntro }: { onReplayIntro: () => void }) => {
   const hasCredentials = education.length > 0 || certifications.length > 0;
 
   return (
@@ -97,6 +98,13 @@ export const About = () => {
                   </motion.div>
                 ))}
               </motion.div>
+            </div>
+
+            <div className="no-print space-y-3 pt-2">
+              <h3 className="text-xs font-medium text-fg-muted">
+                Optional interactive CLI
+              </h3>
+              <DevOpsTerminal onReplayIntro={onReplayIntro} />
             </div>
 
             {hasCredentials && (

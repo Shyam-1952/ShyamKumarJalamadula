@@ -28,7 +28,7 @@ export function useTheme() {
 
     const metaTheme = document.getElementById("meta-theme-color");
     if (metaTheme) {
-      metaTheme.setAttribute("content", theme === "light" ? "#FFFFFF" : "#09090B");
+      metaTheme.setAttribute("content", theme === "light" ? "#F8FAFC" : "#07090E");
     }
 
     try {

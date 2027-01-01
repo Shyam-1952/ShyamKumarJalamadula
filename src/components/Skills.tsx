@@ -6,6 +6,7 @@ import {
   type SkillGroupKey
 } from "../data/skills";
 import { handleTabKeyDown } from "../utils/tabs";
+import { BrandIcon } from "./BrandIcons";
 import {
   DirectionalRule,
   HeadingReveal,
@@ -119,9 +120,10 @@ export const Skills = () => {
                   {category.items.map((item) => (
                     <li
                       key={item}
-                      className="tag transition-colors duration-150 hover:border-border-strong hover:text-fg"
+                      className="tag transition-colors duration-150 hover:border-accent hover:text-fg"
                     >
-                      {item}
+                      <BrandIcon name={item} className="h-3.5 w-3.5" colored />
+                      <span>{item}</span>
                     </li>
                   ))}
                 </ul>

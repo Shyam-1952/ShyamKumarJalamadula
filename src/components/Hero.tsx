@@ -1,5 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { heroMetrics, profile } from "../data/profile";
+import { BrandIcon, CORE_BRAND_STRIP } from "./BrandIcons";
+import { HeroOrbitalCore } from "./HeroOrbitalCore";
 import {
   IconArrowRight,
   IconDownload,
@@ -18,14 +20,7 @@ import {
 
 const metricsStagger = makeStagger(0.08, 0.44);
 
-const focusRows = [
-  { label: "Cloud & IaC", detail: "Azure · Terraform · VNets · NSGs · AppGW" },
-  { label: "CI/CD Pipelines", detail: "Azure DevOps YAML · Jenkins · GitHub Actions" },
-  { label: "Containers", detail: "Docker · ACR · AKS · Helm · Namespaces" },
-  { label: "Security & Ops", detail: "SonarQube · Trivy · Prometheus · Grafana" }
-];
-
-export const Hero = () => {
+export const Hero = ({ onReplayIntro }: { onReplayIntro: () => void }) => {
   const reduced = useReducedMotion();
 
   const handleResume = () => {
@@ -39,9 +34,15 @@ export const Hero = () => {
   return (
     <section
       id="top"
-      className="scroll-mt-14 pb-16 pt-28 sm:pb-20 sm:pt-32 lg:pb-24 lg:pt-36"
+      className="relative scroll-mt-14 overflow-x-clip pb-16 pt-24 sm:pb-20 sm:pt-28 lg:pb-24 lg:pt-32"
     >
-      <div className="container-page">
+      {/* Restrained atmospheric infrastructure grid behind hero only */}
+      <div
+        aria-hidden="true"
+        className="no-print infra-grid-fade pointer-events-none absolute inset-x-0 top-0 h-[760px]"
+      />
+
+      <div className="container-page relative z-10">
         {/* Print-only resume contact bar */}
         <div className="print-only mb-6 border-b border-border pb-4">
           <h1 className="text-2xl font-semibold text-fg">{profile.name}</h1>
@@ -53,37 +54,35 @@ export const Hero = () => {
           </p>
         </div>
 
-        {/* Full-width balanced 12-column hero composition */}
+        {/* Full-width balanced 12-column hero with interactive orbital core */}
         <HeroScrollStage>
-          <div className="grid items-end gap-10 lg:grid-cols-12 lg:gap-12 xl:gap-16">
-            {/* Primary identity & CTAs */}
-            <div className="space-y-6 lg:col-span-7 xl:col-span-8">
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12 xl:gap-16">
+            {/* Left: Identity, positioning, CTAs & authentic tech brand strip */}
+            <div className="space-y-6 lg:col-span-7">
               <motion.div
                 initial={reduced ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.04, ease: MOTION.ease }}
-                className="inline-flex flex-wrap items-center gap-2 text-xs font-medium text-fg-muted"
+                className="inline-flex flex-wrap items-center gap-2.5 text-xs font-medium text-fg-muted"
               >
-                <span
-                  className="h-1.5 w-1.5 rounded-full bg-positive"
-                  aria-hidden="true"
-                />
-                <span>{profile.availability}</span>
-                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-positive">
+                  <span className="h-1.5 w-1.5 rounded-full bg-positive" aria-hidden="true" />
+                  {profile.availability}
+                </span>
                 <span>{profile.location}</span>
               </motion.div>
 
               <div className="space-y-3">
-                <h1 className="text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-fg sm:text-5xl xl:text-[3.5rem]">
+                <h1 className="font-display text-3xl font-bold leading-[1.08] tracking-[-0.03em] text-fg sm:text-5xl xl:text-[3.75rem]">
                   <WordReveal text={profile.name} immediate delay={0.08} />
                 </h1>
                 <motion.p
                   initial={reduced ? false : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.48, delay: 0.24, ease: MOTION.ease }}
-                  className="text-lg font-medium leading-snug text-fg-muted sm:text-xl lg:text-2xl"
+                  className="font-display text-lg font-medium leading-snug text-accent sm:text-xl lg:text-2xl"
                 >
-                  {profile.roleTitle} — {profile.focusArea}
+                  {profile.roleTitle} · {profile.focusArea}
                 </motion.p>
               </div>
 
@@ -104,7 +103,7 @@ export const Hero = () => {
               >
                 <Magnetic>
                   <a href="#case-studies" className="btn-primary group">
-                    <span>View case studies</span>
+                    <span>Explore case studies</span>
                     <IconArrowRight className="transition-transform duration-200 group-hover:translate-x-0.5" />
                   </a>
                 </Magnetic>
@@ -116,6 +115,14 @@ export const Hero = () => {
                 >
                   <IconDownload className="transition-transform duration-200 group-hover:translate-y-0.5" />
                   <span>{profile.resumePdfUrl ? "Download resume" : "Save resume"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={onReplayIntro}
+                  className="btn-secondary font-mono text-xs"
+                >
+                  <span>Replay 10 Rings</span>
                 </button>
 
                 <a
@@ -142,36 +149,36 @@ export const Hero = () => {
                   </a>
                 )}
               </motion.div>
+
+              {/* Recognizable official DevOps brand iconography strip */}
+              <motion.div
+                initial={reduced ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.46, ease: MOTION.ease }}
+                className="no-print flex flex-wrap items-center gap-3 pt-3"
+                aria-label="Core DevOps technologies"
+              >
+                {CORE_BRAND_STRIP.slice(0, 10).map((tech) => (
+                  <span
+                    key={tech.key}
+                    title={tech.name}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface transition-all duration-200 hover:-translate-y-0.5 hover:border-border-strong"
+                  >
+                    <BrandIcon name={tech.name} className="h-4 w-4" colored />
+                  </span>
+                ))}
+              </motion.div>
             </div>
 
-            {/* Right: Crisp domain summary panel using desktop width purposefully */}
-            <motion.aside
-              initial={reduced ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.32, ease: MOTION.ease }}
-              className="no-print rounded-lg border border-border bg-surface p-5 sm:p-6 lg:col-span-5 xl:col-span-4"
+            {/* Right: Persistent Interactive Ten Infrastructure Rings Core */}
+            <motion.div
+              initial={reduced ? false : { opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.28, ease: MOTION.ease }}
+              className="no-print lg:col-span-5"
             >
-              <div className="mb-3 flex items-center justify-between border-b border-border pb-3">
-                <p className="text-xs font-semibold text-fg">Core focus areas</p>
-                <a
-                  href="#skills"
-                  className="link-shift text-xs font-medium text-fg-muted hover:text-fg"
-                >
-                  All skills
-                </a>
-              </div>
-
-              <dl className="divide-y divide-border">
-                {focusRows.map((row) => (
-                  <div key={row.label} className="space-y-0.5 py-3 last:pb-0">
-                    <dt className="text-xs font-medium text-fg">{row.label}</dt>
-                    <dd className="font-mono text-[11px] leading-relaxed text-fg-muted">
-                      {row.detail}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </motion.aside>
+              <HeroOrbitalCore />
+            </motion.div>
           </div>
         </HeroScrollStage>
 
@@ -190,7 +197,7 @@ export const Hero = () => {
               variants={itemLift}
               className="space-y-1"
             >
-              <dd className="tabular-nums text-2xl font-semibold tracking-[-0.025em] text-fg sm:text-[2rem]">
+              <dd className="tabular-nums font-display text-2xl font-bold tracking-[-0.025em] text-fg sm:text-[2rem]">
                 {metric.value}
               </dd>
               <dt className="text-sm font-medium text-fg-secondary">

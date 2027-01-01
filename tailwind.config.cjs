@@ -16,9 +16,18 @@ module.exports = {
         accent: "var(--accent)",
         "accent-hover": "var(--accent-hover)",
         "accent-fg": "var(--accent-fg)",
+        electric: "var(--electric)",
+        violet: "var(--violet)",
         positive: "var(--positive)"
       },
       fontFamily: {
+        display: [
+          '"Space Grotesk"',
+          "Inter",
+          "system-ui",
+          "-apple-system",
+          "sans-serif"
+        ],
         sans: [
           "Inter",
           "system-ui",
