@@ -67,10 +67,10 @@ export const certifications: CredentialItem[] = [];
 
 export const navLinks: NavLink[] = [
   { id: "about", href: "#about", label: "About" },
-  { id: "skills", href: "#skills", label: "Stack" },
   { id: "experience", href: "#experience", label: "Experience" },
   { id: "projects", href: "#projects", label: "Work" },
-  { id: "case-studies", href: "#case-studies", label: "Case Studies" },
+  { id: "case-studies", href: "#case-studies", label: "Case studies" },
+  { id: "skills", href: "#skills", label: "Skills" },
   { id: "contact", href: "#contact", label: "Contact" }
 ];
 

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
-  <rect x="0.5" y="0.5" width="39" height="39" fill="#0A0A09" stroke="#F4F1EA" stroke-opacity="0.28" />
-  <text x="8" y="27" fill="#F4F1EA" font-family="Georgia, serif" font-style="italic" font-size="22" letter-spacing="-0.5">SK</text>
-  <circle cx="32.5" cy="25.5" r="2" fill="#6E9DFF" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="7" fill="#09090B" />
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="6.25" stroke="#27272A" stroke-width="1.5" />
+  <text x="16" y="21" text-anchor="middle" fill="#FAFAFA" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="600" font-size="13" letter-spacing="-0.4">SK</text>
 </svg>

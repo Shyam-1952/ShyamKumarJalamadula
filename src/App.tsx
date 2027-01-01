@@ -33,17 +33,10 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen overflow-x-clip bg-canvas text-ink">
-        {/* Whisper-quiet archival paper grain */}
-        <div
-          aria-hidden="true"
-          className="no-print paper-grain pointer-events-none fixed inset-0 z-0"
-        />
-
-        {/* Accessible skip link */}
+      <div className="min-h-screen bg-bg text-fg">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-accent focus:px-5 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-ink"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-lg focus:bg-fg focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-bg"
         >
           Skip to main content
         </a>
@@ -55,19 +48,17 @@ function App() {
           activeOverride={navOverride}
         />
 
-        <main id="main-content" className="relative z-10">
+        <main id="main-content">
           <Hero />
           <About />
-          <Skills />
           <Experience />
           <Projects />
           <CaseStudies />
+          <Skills />
           <Contact />
         </main>
 
-        <div className="relative z-10">
-          <Footer />
-        </div>
+        <Footer />
 
         <CommandPalette
           open={paletteOpen}

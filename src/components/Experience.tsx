@@ -1,98 +1,68 @@
 import { motion } from "framer-motion";
 import { experiences } from "../data/experience";
-import { DrawRule, EASE_OUT_EXPO, staggerContainer, staggerItem } from "./MotionPrimitives";
+import { fadeUp } from "./MotionPrimitives";
 
 export const Experience = () => (
   <section
     id="experience"
     aria-labelledby="experience-heading"
-    className="scroll-mt-20 bg-canvas-alt py-24 sm:py-28 lg:py-36"
+    className="scroll-mt-14 border-t border-border py-20 sm:py-24"
   >
-    <div className="editorial-container space-y-12 sm:space-y-16">
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <div className="space-y-3">
-          <p className="tabular-nums font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
-            03 — Experience
-          </p>
-          <h2
-            id="experience-heading"
-            className="font-serif text-[clamp(2.5rem,5vw,4.25rem)] font-normal leading-[1.02] tracking-[-0.02em] text-ink"
-          >
-            Career <span className="italic">Dossier</span>
+    <div className="container-page">
+      <motion.div
+        variants={fadeUp}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: "some" }}
+        className="grid gap-8 md:grid-cols-12 md:gap-10"
+      >
+        <div className="md:col-span-3">
+          <h2 id="experience-heading" className="text-sm font-semibold text-fg">
+            Experience
           </h2>
         </div>
-        <p className="max-w-[38ch] text-sm leading-relaxed text-ink-muted">
-          Production software support, cloud infrastructure automation, and
-          CI/CD release ownership.
-        </p>
-      </div>
 
-      <DrawRule />
+        <div className="space-y-10 md:col-span-9">
+          {experiences.map((exp) => (
+            <article key={`${exp.company}-${exp.period}`} className="space-y-4">
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-fg">{exp.role}</h3>
+                  <p className="text-sm text-fg-secondary">
+                    {exp.company} · {exp.focus}
+                  </p>
+                </div>
+                <p className="tabular-nums shrink-0 font-mono text-xs text-fg-muted">
+                  {exp.period}
+                </p>
+              </div>
 
-      {experiences.map((exp) => (
-        <article
-          key={`${exp.company}-${exp.period}`}
-          className="grid gap-10 lg:grid-cols-12 lg:gap-12"
-        >
-          {/* Left monumental period anchor & metadata */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
-            className="space-y-6 lg:col-span-5"
-          >
-            <div className="space-y-2">
-              <p className="tabular-nums font-serif text-[clamp(2.5rem,4.8vw,4rem)] leading-none tracking-[-0.025em] text-ink">
-                2026 <span className="italic text-accent">—</span> Present
+              <p className="text-xs text-fg-muted">
+                {exp.location} · {exp.type}
               </p>
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-ink-muted">
-                {exp.period} · {exp.type}
+
+              <p className="max-w-[65ch] text-[15px] leading-[1.7] text-fg-secondary">
+                {exp.summary}
               </p>
-            </div>
 
-            <div className="space-y-1.5 rule-t pt-6">
-              <h3 className="font-serif text-3xl leading-tight text-ink">
-                {exp.role}
-              </h3>
-              <p className="text-base font-medium text-accent">{exp.company}</p>
-              <p className="text-xs text-ink-muted">
-                {exp.focus} · {exp.location}
-              </p>
-            </div>
-          </motion.div>
-
-          {/* Right editorial narrative & hairline-ruled achievements */}
-          <div className="space-y-8 lg:col-span-7">
-            <p className="text-lg leading-[1.6] text-ink sm:text-xl">
-              {exp.summary}
-            </p>
-
-            <motion.ul
-              variants={staggerContainer}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: "some" }}
-              className="divide-y divide-rule rule-t rule-b"
-            >
-              {exp.highlights.map((item, idx) => (
-                <motion.li
-                  key={item}
-                  variants={staggerItem}
-                  className="grid gap-3 py-5 sm:grid-cols-12 sm:items-baseline"
-                >
-                  <span className="tabular-nums font-mono text-xs text-accent sm:col-span-1">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-                  <span className="text-[15px] leading-relaxed text-ink-secondary sm:col-span-11">
-                    {item}
-                  </span>
-                </motion.li>
-              ))}
-            </motion.ul>
-          </div>
-        </article>
-      ))}
+              <ul className="max-w-[68ch] space-y-2.5 pt-1">
+                {exp.highlights.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-3 text-sm leading-relaxed text-fg-secondary"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-fg-muted"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </motion.div>
     </div>
   </section>
 );

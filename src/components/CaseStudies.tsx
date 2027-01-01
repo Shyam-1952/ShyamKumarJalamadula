@@ -4,7 +4,7 @@ import { caseStudies } from "../data/caseStudies";
 import { handleTabKeyDown } from "../utils/tabs";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { CodeBlock } from "./CodeBlock";
-import { DrawRule, EASE_OUT_EXPO } from "./MotionPrimitives";
+import { fadeUp } from "./MotionPrimitives";
 
 type ViewMode = "overview" | "architecture" | "config";
 
@@ -12,9 +12,9 @@ const CASE_STUDY_IDS = caseStudies.map((cs) => cs.id);
 const VIEW_MODE_IDS: readonly ViewMode[] = ["overview", "architecture", "config"];
 
 const viewModes: { id: ViewMode; label: string }[] = [
-  { id: "overview", label: "Narrative" },
-  { id: "architecture", label: "Diagram" },
-  { id: "config", label: "Code" }
+  { id: "overview", label: "Overview" },
+  { id: "architecture", label: "Architecture" },
+  { id: "config", label: "Configuration" }
 ];
 
 export const CaseStudies = () => {
@@ -35,34 +35,31 @@ export const CaseStudies = () => {
     <section
       id="case-studies"
       aria-labelledby="case-studies-heading"
-      className="scroll-mt-20 bg-canvas-alt py-24 sm:py-28 lg:py-36"
+      className="scroll-mt-14 border-t border-border py-20 sm:py-24"
     >
-      <div className="editorial-container space-y-12 sm:space-y-16">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="space-y-3">
-            <p className="tabular-nums font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
-              05 — Monograph
-            </p>
-            <h2
-              id="case-studies-heading"
-              className="font-serif text-[clamp(2.5rem,5vw,4.25rem)] font-normal leading-[1.02] tracking-[-0.02em] text-ink"
-            >
-              Case <span className="italic">Studies</span>
-            </h2>
-          </div>
-          <p className="max-w-[40ch] text-sm leading-relaxed text-ink-secondary">
-            Deep dives into the problem, architectural trade-offs, system
-            diagrams, and sanitized production patterns.
+      <div className="container-page space-y-8">
+        <motion.div
+          variants={fadeUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: "some" }}
+          className="space-y-1.5"
+        >
+          <h2 id="case-studies-heading" className="text-xl font-semibold text-fg sm:text-2xl">
+            Case studies
+          </h2>
+          <p className="max-w-[58ch] text-sm text-fg-muted">
+            Detailed walkthroughs of real pipeline and infrastructure workflows.
           </p>
-        </div>
+        </motion.div>
 
-        {/* Open horizontal study selector — zero boxy cards */}
+        {/* Case study selector */}
         <div
           role="tablist"
           aria-label="Choose a case study"
-          className="no-print grid gap-0 rule-t rule-b md:grid-cols-2"
+          className="no-print grid gap-3 sm:grid-cols-2"
         >
-          {caseStudies.map((cs, i) => {
+          {caseStudies.map((cs) => {
             const selected = cs.id === selectedId;
             return (
               <button
@@ -77,50 +74,44 @@ export const CaseStudies = () => {
                 onKeyDown={(e) =>
                   handleTabKeyDown(e, CASE_STUDY_IDS, cs.id, selectStudy, "cs-tab")
                 }
-                className={`relative py-7 text-left transition-colors ${
-                  i === 0 ? "md:pr-10 md:border-r md:border-rule" : "border-t border-rule md:border-t-0 md:pl-10"
-                } ${selected ? "text-ink" : "text-ink-muted hover:text-ink"}`}
+                className={`rounded-lg border p-4 text-left transition-colors ${
+                  selected
+                    ? "border-accent bg-surface"
+                    : "border-border bg-bg hover:border-border-strong"
+                }`}
               >
-                <div className="flex items-baseline justify-between gap-4">
-                  <span className="tabular-nums font-mono text-xs text-accent">
-                    Study {cs.number}
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="tabular-nums font-mono text-fg-muted">
+                    {cs.number}
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
+                  <span className="font-mono text-[11px] text-fg-muted">
                     {cs.tag}
                   </span>
                 </div>
-                <h3 className="mt-2.5 font-serif text-2xl leading-tight sm:text-3xl">
+                <h3 className="mt-1.5 text-sm font-semibold text-fg sm:text-[15px]">
                   {cs.title}
                 </h3>
-                <p className="mt-2 max-w-[48ch] text-sm leading-relaxed text-ink-secondary">
+                <p className="mt-1 text-xs leading-relaxed text-fg-muted">
                   {cs.summary}
                 </p>
-                {selected && (
-                  <motion.span
-                    layoutId="cs-selector-rule"
-                    transition={{ duration: 0.3, ease: EASE_OUT_EXPO }}
-                    className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-accent"
-                  />
-                )}
               </button>
             );
           })}
         </div>
 
-        {/* Open Monograph Reader */}
+        {/* Clean workbench */}
         <div
           id="cs-workbench-panel"
           role="tabpanel"
           aria-labelledby={`cs-tab-${selectedId}`}
-          className="space-y-10"
+          className="space-y-6 rounded-lg border border-border bg-bg p-5 sm:p-7"
         >
-          {/* Sub-navigation bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <h3 className="font-serif text-2xl text-ink sm:text-3xl">
+          <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
+            <h3 className="text-base font-semibold text-fg sm:text-lg">
               {active.title}
             </h3>
             <div
-              className="no-print flex items-center gap-6"
+              className="no-print inline-flex w-fit rounded-lg border border-border bg-surface p-0.5"
               role="tablist"
               aria-label="Case study view mode"
             >
@@ -139,18 +130,13 @@ export const CaseStudies = () => {
                     onKeyDown={(e) =>
                       handleTabKeyDown(e, VIEW_MODE_IDS, mode.id, setViewMode, "cs-mode-tab")
                     }
-                    className={`relative pb-1.5 font-mono text-xs uppercase tracking-[0.12em] transition-colors ${
-                      activeMode ? "text-ink" : "text-ink-muted hover:text-ink"
+                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                      activeMode
+                        ? "bg-bg text-fg shadow-sm"
+                        : "text-fg-muted hover:text-fg"
                     }`}
                   >
                     {mode.label}
-                    {activeMode && (
-                      <motion.span
-                        layoutId="cs-mode-rule"
-                        transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
-                        className="absolute inset-x-0 bottom-0 h-[1.5px] bg-accent"
-                      />
-                    )}
                   </button>
                 );
               })}
@@ -167,64 +153,58 @@ export const CaseStudies = () => {
               {viewMode === "overview" && (
                 <motion.div
                   key={`${active.id}-overview`}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                  className="space-y-12"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.15 }}
+                  className="space-y-6"
                 >
-                  {/* Open outcome strip */}
-                  <dl className="grid gap-6 rule-b pb-8 sm:grid-cols-3">
+                  <dl className="grid gap-4 border-b border-border pb-6 sm:grid-cols-3">
                     {active.outcomes.map((o) => (
-                      <div key={o.label} className="space-y-1">
-                        <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
-                          {o.label}
-                        </dt>
-                        <dd className="font-serif text-2xl text-ok sm:text-[1.75rem]">
+                      <div key={o.label} className="space-y-0.5">
+                        <dt className="text-xs text-fg-muted">{o.label}</dt>
+                        <dd className="text-sm font-semibold text-positive">
                           {o.value}
                         </dd>
                       </div>
                     ))}
                   </dl>
 
-                  {/* 12-column Swiss prose grid */}
-                  <div className="grid gap-12 lg:grid-cols-12">
-                    <div className="space-y-10 lg:col-span-5">
-                      <div className="space-y-2.5">
-                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-warn">
-                          The Problem
-                        </p>
-                        <p className="font-serif text-2xl leading-[1.3] text-ink">
+                  <div className="grid gap-8 md:grid-cols-2">
+                    <div className="space-y-5">
+                      <div className="space-y-1.5">
+                        <h4 className="text-xs font-semibold text-fg">
+                          Problem
+                        </h4>
+                        <p className="text-sm leading-relaxed text-fg-secondary">
                           {active.problem}
                         </p>
                       </div>
 
-                      <div className="space-y-2.5 rule-t pt-6">
-                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ok">
-                          The Result
-                        </p>
-                        <p className="text-[15px] leading-relaxed text-ink-secondary">
+                      <div className="space-y-1.5">
+                        <h4 className="text-xs font-semibold text-fg">
+                          Result
+                        </h4>
+                        <p className="text-sm leading-relaxed text-fg-secondary">
                           {active.result}
                         </p>
                       </div>
                     </div>
 
-                    <div className="space-y-4 lg:col-span-7">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
-                        Engineering Approach
-                      </p>
-                      <ol className="divide-y divide-rule rule-t rule-b">
+                    <div className="space-y-2.5">
+                      <h4 className="text-xs font-semibold text-fg">
+                        Approach
+                      </h4>
+                      <ol className="space-y-2.5">
                         {active.approach.map((step, i) => (
                           <li
                             key={step}
-                            className="grid gap-3 py-5 sm:grid-cols-12 sm:items-baseline"
+                            className="flex items-start gap-3 text-sm leading-relaxed text-fg-secondary"
                           >
-                            <span className="tabular-nums font-mono text-xs text-accent sm:col-span-1">
-                              0{i + 1}
+                            <span className="tabular-nums font-mono text-xs text-fg-muted pt-0.5">
+                              {i + 1}.
                             </span>
-                            <span className="text-[15px] leading-relaxed text-ink-secondary sm:col-span-11">
-                              {step}
-                            </span>
+                            <span>{step}</span>
                           </li>
                         ))}
                       </ol>
@@ -236,15 +216,15 @@ export const CaseStudies = () => {
               {viewMode === "architecture" && (
                 <motion.div
                   key={`${active.id}-arch`}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                  className="space-y-4"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.15 }}
+                  className="space-y-3"
                 >
-                  <p className="text-sm text-ink-secondary">
-                    Reference schematic showing end-to-end delivery flow and
-                    environment boundaries. Automatically stacks on mobile.
+                  <p className="text-sm text-fg-muted">
+                    End-to-end delivery flow and environment boundaries. Stacks
+                    vertically on smaller screens.
                   </p>
                   <ArchitectureDiagram id={active.id} />
                 </motion.div>
@@ -253,18 +233,18 @@ export const CaseStudies = () => {
               {viewMode === "config" && currentSnippet && (
                 <motion.div
                   key={`${active.id}-config`}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-                  className="space-y-4"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.15 }}
+                  className="space-y-3"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <p className="text-sm text-ink-secondary">
-                      Sanitized configurations aligned with the described workflow.
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm text-fg-muted">
+                      Sanitized reference configuration matching the described workflow.
                     </p>
                     {active.snippets.length > 1 && (
-                      <div className="flex flex-wrap gap-6" role="tablist" aria-label="Configuration files">
+                      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Configuration files">
                         {active.snippets.map((snip, idx) => (
                           <button
                             key={snip.id}
@@ -272,22 +252,18 @@ export const CaseStudies = () => {
                             role="tab"
                             aria-selected={idx === snippetIdx}
                             onClick={() => setSnippetIdx(idx)}
-                            className={`relative pb-1 font-mono text-xs transition-colors ${
+                            className={`h-8 rounded-md border px-3 font-mono text-xs transition-colors ${
                               idx === snippetIdx
-                                ? "text-ink"
-                                : "text-ink-muted hover:text-ink"
+                                ? "border-accent bg-surface text-accent"
+                                : "border-border bg-bg text-fg-muted hover:text-fg"
                             }`}
                           >
                             {snip.filename}
-                            {idx === snippetIdx && (
-                              <span className="absolute inset-x-0 bottom-0 h-[1.5px] bg-accent" />
-                            )}
                           </button>
                         ))}
                       </div>
                     )}
                   </div>
-                  <DrawRule />
                   <CodeBlock
                     filename={currentSnippet.filename}
                     language={currentSnippet.language}

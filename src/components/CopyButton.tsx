@@ -21,10 +21,31 @@ export const CopyButton = ({
     window.setTimeout(() => setStatus("idle"), 2000);
   };
 
-  const baseClass =
-    tone === "code"
-      ? "border-[#32322d] bg-[#1f1f1b] text-[#e6e2d8] hover:border-[#8fb4ff] hover:text-white"
-      : "border-rule text-ink-secondary hover:border-ink hover:text-ink";
+  if (tone === "code") {
+    return (
+      <button
+        type="button"
+        onClick={handleCopy}
+        aria-live="polite"
+        aria-label={label}
+        className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-[#3f3f46] bg-[#18181b] px-2.5 font-mono text-[11px] font-medium text-[#e4e4e7] transition-colors hover:border-[#71717a] hover:text-white"
+      >
+        {status === "copied" ? (
+          <>
+            <IconCheck className="h-3.5 w-3.5 text-[#34d399]" />
+            <span className="text-[#6ee7b7]">Copied</span>
+          </>
+        ) : status === "error" ? (
+          <span className="text-[#fcd34d]">Failed</span>
+        ) : (
+          <>
+            <IconCopy className="h-3.5 w-3.5" />
+            <span>Copy</span>
+          </>
+        )}
+      </button>
+    );
+  }
 
   return (
     <button
@@ -32,22 +53,18 @@ export const CopyButton = ({
       onClick={handleCopy}
       aria-live="polite"
       aria-label={label}
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-medium transition-colors ${baseClass}`}
+      className="btn-sm shrink-0"
     >
       {status === "copied" ? (
         <>
-          <IconCheck className="h-3 w-3 text-[#50c496]" />
-          <span className={tone === "code" ? "text-[#7fd4b1]" : "text-ok"}>
-            Copied
-          </span>
+          <IconCheck className="h-3.5 w-3.5 text-positive" />
+          <span className="text-positive">Copied</span>
         </>
       ) : status === "error" ? (
-        <span className={tone === "code" ? "text-[#edc078]" : "text-warn"}>
-          Failed
-        </span>
+        <span>Failed</span>
       ) : (
         <>
-          <IconCopy className="h-3 w-3" />
+          <IconCopy className="h-3.5 w-3.5" />
           <span>Copy</span>
         </>
       )}

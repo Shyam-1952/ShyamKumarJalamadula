@@ -4,7 +4,7 @@ import { navLinks, profile } from "../data/profile";
 import { copyToClipboard } from "../utils/clipboard";
 import type { Theme } from "../utils/useTheme";
 import {
-  IconArrowUpRight,
+  IconArrowRight,
   IconCheck,
   IconCopy,
   IconDownload,
@@ -16,7 +16,7 @@ import {
   IconSun,
   IconX
 } from "./Icons";
-import { EASE_OUT_EXPO } from "./MotionPrimitives";
+import { EASE_UI } from "./MotionPrimitives";
 
 type CommandPaletteProps = {
   open: boolean;
@@ -28,7 +28,7 @@ type CommandPaletteProps = {
 
 type CommandItem = {
   id: string;
-  group: "Index" | "Actions";
+  group: "Sections" | "Actions";
   label: string;
   hint?: string;
   keywords: string;
@@ -50,11 +50,11 @@ export const CommandPalette = ({
 
   const items: CommandItem[] = useMemo(
     () => [
-      ...navLinks.map((link, idx) => ({
+      ...navLinks.map((link) => ({
         id: `nav-${link.id}`,
-        group: "Index" as const,
+        group: "Sections" as const,
         label: link.label,
-        hint: `0${idx + 1}`,
+        hint: `#${link.id}`,
         keywords: `${link.label} section jump scroll`,
         icon: "nav" as const,
         action: () => {
@@ -84,9 +84,9 @@ export const CommandPalette = ({
       {
         id: "action-theme",
         group: "Actions",
-        label: `Switch to ${theme === "dark" ? "Alabaster (Light)" : "Carbon (Dark)"}`,
+        label: `Switch to ${theme === "dark" ? "light" : "dark"} mode`,
         hint: theme === "dark" ? "Dark" : "Light",
-        keywords: "theme dark light mode appearance color",
+        keywords: "theme dark light mode appearance",
         icon: "theme",
         action: () => {
           onToggleTheme();
@@ -96,9 +96,9 @@ export const CommandPalette = ({
       {
         id: "action-resume",
         group: "Actions",
-        label: profile.resumePdfUrl ? "Download CV (PDF)" : "Print / Save CV as PDF",
+        label: profile.resumePdfUrl ? "Download resume (PDF)" : "Print / save resume",
         hint: profile.resumePdfUrl ? "PDF" : "⌘P",
-        keywords: "resume cv pdf download print export",
+        keywords: "resume cv pdf download print",
         icon: "print",
         action: () => {
           onClose();
@@ -114,7 +114,7 @@ export const CommandPalette = ({
         group: "Actions",
         label: "Open GitHub profile",
         hint: profile.githubLabel,
-        keywords: "github code repos open external",
+        keywords: "github code repos",
         icon: "github",
         action: () => {
           window.open(profile.githubUrl, "_blank", "noopener,noreferrer");
@@ -128,7 +128,7 @@ export const CommandPalette = ({
               group: "Actions" as const,
               label: "Open LinkedIn profile",
               hint: profile.linkedinLabel || "LinkedIn",
-              keywords: "linkedin profile connect network",
+              keywords: "linkedin profile connect",
               icon: "linkedin" as const,
               action: () => {
                 window.open(profile.linkedinUrl, "_blank", "noopener,noreferrer");
@@ -191,17 +191,17 @@ export const CommandPalette = ({
 
   const renderIcon = (item: CommandItem) => {
     if (item.icon === "copy") {
-      return copiedEmail ? <IconCheck className="h-4 w-4 text-ok" /> : <IconCopy className="h-4 w-4" />;
+      return copiedEmail ? <IconCheck className="text-positive" /> : <IconCopy />;
     }
     if (item.icon === "theme") {
-      return theme === "dark" ? <IconSun className="h-4 w-4" /> : <IconMoon className="h-4 w-4" />;
+      return theme === "dark" ? <IconSun /> : <IconMoon />;
     }
     if (item.icon === "print") {
-      return profile.resumePdfUrl ? <IconDownload className="h-4 w-4" /> : <IconFileText className="h-4 w-4" />;
+      return profile.resumePdfUrl ? <IconDownload /> : <IconFileText />;
     }
-    if (item.icon === "github") return <IconGitHub className="h-4 w-4" />;
-    if (item.icon === "linkedin") return <IconLinkedIn className="h-4 w-4" />;
-    return <IconArrowUpRight className="h-4 w-4" />;
+    if (item.icon === "github") return <IconGitHub />;
+    if (item.icon === "linkedin") return <IconLinkedIn />;
+    return <IconArrowRight />;
   };
 
   return (
@@ -210,90 +210,94 @@ export const CommandPalette = ({
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Site index and quick actions"
+          aria-label="Quick navigation"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.16 }}
+          transition={{ duration: 0.14 }}
           onClick={onClose}
-          className="no-print fixed inset-0 z-[70] flex items-start justify-center bg-black/60 px-4 pt-[12vh] backdrop-blur-[2px]"
+          className="no-print fixed inset-0 z-[70] flex items-start justify-center bg-black/50 px-4 pt-[12vh] backdrop-blur-[2px]"
         >
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+            initial={{ opacity: 0, scale: 0.98, y: -6 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.98, y: -6 }}
+            transition={{ duration: 0.16, ease: EASE_UI }}
             onClick={(e) => e.stopPropagation()}
             onKeyDown={handleKeyDown}
-            className="w-full max-w-xl rule-all bg-canvas shadow-2xl"
+            className="w-full max-w-lg overflow-hidden rounded-xl border border-border-strong bg-bg shadow-2xl"
           >
-            <div className="flex items-center gap-3 rule-b px-5 py-4">
-              <IconSearch className="h-4 w-4 shrink-0 text-ink-muted" />
+            <div className="flex items-center gap-3 border-b border-border px-4 py-3">
+              <IconSearch className="shrink-0 text-fg-muted" />
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search sections or actions..."
-                className="w-full bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none"
+                placeholder="Jump to a section or action..."
+                className="w-full bg-transparent text-sm text-fg placeholder:text-fg-muted focus:outline-none"
               />
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close index"
-                className="p-1 text-ink-muted transition-colors hover:text-ink"
+                aria-label="Close"
+                className="rounded-md p-1 text-fg-muted hover:text-fg"
               >
-                <IconX className="h-4 w-4" />
+                <IconX />
               </button>
             </div>
 
-            <div className="max-h-[360px] overflow-y-auto divide-y divide-rule" role="listbox">
+            <div className="max-h-[340px] overflow-y-auto p-1.5" role="listbox">
               {filtered.length === 0 ? (
-                <p className="px-5 py-10 text-center text-sm text-ink-muted">
-                  No matches for &ldquo;{query}&rdquo;.
+                <p className="px-3 py-8 text-center text-sm text-fg-muted">
+                  No results for &ldquo;{query}&rdquo;.
                 </p>
               ) : (
                 filtered.map((item, idx) => {
                   const selected = idx === activeIndex;
+                  const showGroup =
+                    idx === 0 || filtered[idx - 1].group !== item.group;
                   return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="option"
-                      aria-selected={selected}
-                      onMouseEnter={() => setActiveIndex(idx)}
-                      onClick={item.action}
-                      className={`flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left transition-colors ${
-                        selected
-                          ? "bg-canvas-alt text-accent"
-                          : "bg-transparent text-ink-secondary hover:bg-canvas-alt hover:text-ink"
-                      }`}
-                    >
-                      <span className="flex min-w-0 items-center gap-3">
-                        <span className="shrink-0">{renderIcon(item)}</span>
-                        <span
-                          className={
-                            item.group === "Index"
-                              ? "truncate font-serif text-xl leading-none"
-                              : "truncate text-sm font-medium"
-                          }
-                        >
-                          {item.label}
-                        </span>
-                      </span>
-                      {item.hint && (
-                        <span className="tabular-nums shrink-0 font-mono text-[11px] text-ink-muted">
-                          {item.hint}
-                        </span>
+                    <div key={item.id}>
+                      {showGroup && (
+                        <p className="px-2.5 pb-1 pt-2 text-[11px] font-medium text-fg-muted">
+                          {item.group}
+                        </p>
                       )}
-                    </button>
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        onMouseEnter={() => setActiveIndex(idx)}
+                        onClick={item.action}
+                        className={`flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-sm transition-colors ${
+                          selected
+                            ? "bg-surface-hover text-fg"
+                            : "text-fg-secondary hover:bg-surface-hover hover:text-fg"
+                        }`}
+                      >
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <span className="shrink-0 text-fg-muted">
+                            {renderIcon(item)}
+                          </span>
+                          <span className="truncate font-medium">
+                            {item.label}
+                          </span>
+                        </span>
+                        {item.hint && (
+                          <span className="shrink-0 font-mono text-xs text-fg-muted">
+                            {item.hint}
+                          </span>
+                        )}
+                      </button>
+                    </div>
                   );
                 })
               )}
             </div>
 
-            <div className="flex items-center justify-between rule-t px-5 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
-              <span>↑↓ move · ↵ select</span>
+            <div className="flex items-center justify-between border-t border-border px-4 py-2 font-mono text-[11px] text-fg-muted">
+              <span>↑↓ navigate · ↵ select</span>
               <span>esc close</span>
             </div>
           </motion.div>

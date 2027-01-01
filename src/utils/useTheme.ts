@@ -13,7 +13,7 @@ const getInitialTheme = (): Theme => {
       return "light";
     }
   } catch {
-    // Ignore storage access errors in restricted contexts.
+    // Ignore storage access errors.
   }
   return "dark";
 };
@@ -28,7 +28,7 @@ export function useTheme() {
 
     const metaTheme = document.getElementById("meta-theme-color");
     if (metaTheme) {
-      metaTheme.setAttribute("content", theme === "light" ? "#F5F3EE" : "#0A0A09");
+      metaTheme.setAttribute("content", theme === "light" ? "#FFFFFF" : "#09090B");
     }
 
     try {

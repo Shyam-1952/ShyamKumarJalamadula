@@ -3,85 +3,75 @@
 @tailwind utilities;
 
 /* ============================================================
-   Editorial Monograph Design System
-   Dark:  Architectural Carbon (#0A0A09) + Chalk Ink (#F4F1EA) + Ultramarine (#6E9DFF)
-   Light: Museum Alabaster     (#F5F3EE) + Carbon Ink (#141412) + Swiss Cobalt (#1745D1)
-   All text/surface pairings pass WCAG AA (>= 4.5:1).
+   Product Design System — Neutral Zinc + Single Blue Accent
+   Zero decorative noise, strict contrast (>= 4.5:1), consistent radii.
    ============================================================ */
 :root {
-  --bg: #0a0a09;
-  --bg-alt: #111110;
-  --surface: #141412;
-  --surface-elevated: #1c1c19;
-  --rule: rgba(244, 241, 234, 0.12);
-  --rule-strong: rgba(244, 241, 234, 0.28);
-  --ink: #f4f1ea;
-  --ink-secondary: #cbc7bd;
-  --ink-muted: #959187;
-  --accent: #6e9dff;
-  --accent-hover: #8fb4ff;
-  --accent-soft: rgba(110, 157, 255, 0.12);
-  --accent-ink: #081020;
-  --ok: #50c496;
-  --ok-soft: rgba(80, 196, 150, 0.12);
-  --warn: #e6b05c;
-  --warn-soft: rgba(230, 176, 92, 0.12);
-  --nav-bg: rgba(10, 10, 9, 0.86);
-  --plate-bg: #10100e;
-  --plate-grid: rgba(244, 241, 234, 0.055);
-  --code-bg: #0f0f0d;
-  --code-header: #161613;
-  --code-border: rgba(244, 241, 234, 0.12);
-  --code-line: #8f8b81;
-  --code-text: #ebe7de;
-  --code-key: #8fb4ff;
-  --code-str: #7fd4b1;
-  --code-var: #edc078;
-  --code-num: #ccaef6;
-  --code-comment: #959187;
+  --bg: #09090b;
+  --surface: #111114;
+  --surface-hover: #18181b;
+  --border: #27272a;
+  --border-strong: #3f3f46;
+  --fg: #fafafa;
+  --fg-secondary: #d4d4d8;
+  --fg-muted: #a1a1aa;
+  --accent: #60a5fa;
+  --accent-hover: #93c5fd;
+  --accent-soft: rgba(96, 165, 250, 0.12);
+  --accent-fg: #09090b;
+  --positive: #34d399;
+  --positive-soft: rgba(52, 211, 153, 0.12);
+  --warn: #fbbf24;
+  --nav-bg: rgba(9, 9, 11, 0.82);
+  --code-bg: #0e0e11;
+  --code-header: #141418;
+  --code-border: #27272a;
+  --code-line: #8a8a94;
+  --code-text: #e4e4e7;
+  --code-key: #93c5fd;
+  --code-str: #6ee7b7;
+  --code-var: #fcd34d;
+  --code-num: #d8b4fe;
+  --code-comment: #9ca3af;
   color-scheme: dark;
 }
 
 html[data-theme="light"] {
-  --bg: #f5f3ee;
-  --bg-alt: #ece9e1;
-  --surface: #faf8f4;
-  --surface-elevated: #ffffff;
-  --rule: rgba(20, 20, 18, 0.14);
-  --rule-strong: rgba(20, 20, 18, 0.34);
-  --ink: #141412;
-  --ink-secondary: #3c3b37;
-  --ink-muted: #5c5a54;
-  --accent: #1745d1;
-  --accent-hover: #1035a3;
-  --accent-soft: rgba(23, 69, 209, 0.08);
-  --accent-ink: #ffffff;
-  --ok: #0e6b4e;
-  --ok-soft: rgba(14, 107, 78, 0.09);
-  --warn: #944b08;
-  --warn-soft: rgba(148, 75, 8, 0.08);
-  --nav-bg: rgba(245, 243, 238, 0.88);
-  --plate-bg: #ebe7de;
-  --plate-grid: rgba(20, 20, 18, 0.06);
-  --code-bg: #121210;
-  --code-header: #1a1a17;
-  --code-border: rgba(20, 20, 18, 0.16);
-  --code-line: #918d83;
-  --code-text: #ebe7de;
-  --code-key: #8fb4ff;
-  --code-str: #7fd4b1;
-  --code-var: #edc078;
-  --code-num: #ccaef6;
-  --code-comment: #959187;
+  --bg: #ffffff;
+  --surface: #f9f9fb;
+  --surface-hover: #f4f4f5;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --fg: #09090b;
+  --fg-secondary: #3f3f46;
+  --fg-muted: #52525b;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: rgba(29, 78, 216, 0.08);
+  --accent-fg: #ffffff;
+  --positive: #047857;
+  --positive-soft: rgba(4, 120, 87, 0.08);
+  --warn: #b45309;
+  --nav-bg: rgba(255, 255, 255, 0.86);
+  --code-bg: #111114;
+  --code-header: #18181b;
+  --code-border: #27272a;
+  --code-line: #8e8e98;
+  --code-text: #e4e4e7;
+  --code-key: #93c5fd;
+  --code-str: #6ee7b7;
+  --code-var: #fcd34d;
+  --code-num: #d8b4fe;
+  --code-comment: #9ca3af;
   color-scheme: light;
 }
 
 @layer base {
   html {
     background-color: var(--bg);
-    color: var(--ink);
+    color: var(--fg);
     scrollbar-width: thin;
-    scrollbar-color: var(--rule-strong) var(--bg);
+    scrollbar-color: var(--border-strong) var(--bg);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -91,123 +81,113 @@ html[data-theme="light"] {
   }
 
   body {
-    @apply bg-canvas font-sans text-ink antialiased;
+    @apply bg-bg font-sans text-fg antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     overflow-x: clip;
-    transition:
-      background-color 0.25s ease,
-      color 0.25s ease;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.025em;
   }
 
   ::selection {
-    background-color: var(--accent);
-    color: var(--accent-ink);
+    background-color: var(--accent-soft);
+    color: var(--fg);
   }
 
   :focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 3px;
+    outline-offset: 2px;
   }
 }
 
 @layer components {
-  .editorial-container {
-    @apply mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-12;
+  .container-page {
+    @apply mx-auto w-full max-w-5xl px-5 sm:px-8;
   }
 
-  .rule-t {
-    border-top: 1px solid var(--rule);
-  }
-
-  .rule-b {
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .rule-all {
-    border: 1px solid var(--rule);
-  }
-
-  /* Tactile architectural button treatments */
-  .cta-solid {
-    @apply inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3 text-sm font-medium tracking-[-0.01em] transition-all duration-200;
-    background-color: var(--ink);
+  /* Consistent button system — uniform heights & radii */
+  .btn-primary {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors;
+    background-color: var(--fg);
     color: var(--bg);
   }
 
-  .cta-solid:hover {
-    background-color: var(--accent);
-    color: var(--accent-ink);
-    transform: translateY(-1px);
+  .btn-primary:hover {
+    opacity: 0.88;
   }
 
-  .cta-solid:active {
-    transform: translateY(0);
+  .btn-secondary {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors;
+    border-color: var(--border-strong);
+    background-color: var(--bg);
+    color: var(--fg);
   }
 
-  .cta-accent {
-    @apply inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3 text-sm font-medium tracking-[-0.01em] transition-all duration-200;
-    background-color: var(--accent);
-    color: var(--accent-ink);
+  .btn-secondary:hover {
+    background-color: var(--surface-hover);
   }
 
-  .cta-accent:hover {
-    background-color: var(--accent-hover);
-    transform: translateY(-1px);
+  .btn-sm {
+    @apply inline-flex h-8 items-center justify-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors;
+    border-color: var(--border-strong);
+    background-color: var(--bg);
+    color: var(--fg-secondary);
   }
 
-  .cta-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-medium tracking-[-0.01em] transition-all duration-200;
-    border: 1px solid var(--rule-strong);
-    color: var(--ink);
+  .btn-sm:hover {
+    background-color: var(--surface-hover);
+    color: var(--fg);
   }
 
-  .cta-outline:hover {
-    border-color: var(--ink);
-    background-color: var(--ink);
-    color: var(--bg);
+  .icon-btn {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors;
+    border-color: var(--border);
+    background-color: transparent;
+    color: var(--fg-muted);
   }
 
-  .link-underline {
-    @apply relative inline-flex items-center gap-1.5 text-sm font-medium text-ink transition-colors hover:text-accent;
+  .icon-btn:hover {
+    border-color: var(--border-strong);
+    background-color: var(--surface-hover);
+    color: var(--fg);
   }
 
-  .link-underline::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -3px;
-    height: 1px;
-    background-color: currentColor;
-    transform-origin: left;
-    transform: scaleX(0.35);
-    opacity: 0.45;
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  .input-field {
+    @apply w-full rounded-lg border px-3.5 py-2.5 text-sm transition-colors focus:outline-none;
+    border-color: var(--border-strong);
+    background-color: var(--bg);
+    color: var(--fg);
   }
 
-  .link-underline:hover::after {
-    transform: scaleX(1);
-    opacity: 1;
+  .input-field::placeholder {
+    color: var(--fg-muted);
   }
 
-  .code-plate {
+  .input-field:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .tag {
+    @apply inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px];
+    border-color: var(--border);
+    background-color: var(--surface);
+    color: var(--fg-secondary);
+  }
+
+  .code-frame {
     background-color: var(--code-bg);
     border: 1px solid var(--code-border);
     color: var(--code-text);
   }
 
-  .code-plate-header {
+  .code-frame-header {
     background-color: var(--code-header);
     border-bottom: 1px solid var(--code-border);
-  }
-
-  /* Architectural drafting plate for visuals & diagrams */
-  .drafting-plate {
-    background-color: var(--plate-bg);
-    background-image:
-      linear-gradient(to right, var(--plate-grid) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--plate-grid) 1px, transparent 1px);
-    background-size: 28px 28px;
-    border: 1px solid var(--rule);
   }
 }
 
@@ -215,24 +195,10 @@ html[data-theme="light"] {
   font-variant-numeric: tabular-nums;
 }
 
-.balance-text {
-  text-wrap: balance;
-}
-
-/* Subtle paper grain overlay — whisper-quiet, zero performance cost */
-.paper-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  opacity: 0.022;
-}
-
-html[data-theme="light"] .paper-grain {
-  opacity: 0.032;
-}
-
 /* Scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -240,11 +206,12 @@ html[data-theme="light"] .paper-grain {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--rule-strong);
+  background: var(--border-strong);
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--ink-muted);
+  background: var(--fg-muted);
 }
 
 /* Clean Print / PDF Resume Stylesheet */
@@ -270,24 +237,23 @@ html[data-theme="light"] .paper-grain {
   :root,
   html[data-theme="light"] {
     --bg: #ffffff;
-    --bg-alt: #ffffff;
-    --surface: #ffffff;
-    --surface-elevated: #ffffff;
-    --rule: #d4d2cc;
-    --rule-strong: #aaa79e;
-    --ink: #141412;
-    --ink-secondary: #302f2b;
-    --ink-muted: #5a5851;
-    --accent: #1745d1;
-    --ok: #0e6b4e;
-    --warn: #8c4607;
+    --surface: #f9f9fb;
+    --surface-hover: #f4f4f5;
+    --border: #d4d4d8;
+    --border-strong: #a1a1aa;
+    --fg: #09090b;
+    --fg-secondary: #27272a;
+    --fg-muted: #52525b;
+    --accent: #1d4ed8;
+    --positive: #047857;
+    --warn: #b45309;
   }
 
   html,
   body,
   main {
     background: #ffffff !important;
-    color: #141412 !important;
+    color: #09090b !important;
     font-size: 11px !important;
     line-height: 1.45 !important;
   }
@@ -297,8 +263,8 @@ html[data-theme="light"] .paper-grain {
   }
 
   section {
-    padding-top: 1.1rem !important;
-    padding-bottom: 1.1rem !important;
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
     break-inside: avoid;
   }
 }

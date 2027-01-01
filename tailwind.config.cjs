@@ -5,30 +5,22 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        canvas: "var(--bg)",
-        "canvas-alt": "var(--bg-alt)",
+        bg: "var(--bg)",
         surface: "var(--surface)",
-        "surface-elevated": "var(--surface-elevated)",
-        rule: "var(--rule)",
-        "rule-strong": "var(--rule-strong)",
-        ink: "var(--ink)",
-        "ink-secondary": "var(--ink-secondary)",
-        "ink-muted": "var(--ink-muted)",
+        "surface-hover": "var(--surface-hover)",
+        border: "var(--border)",
+        "border-strong": "var(--border-strong)",
+        fg: "var(--fg)",
+        "fg-secondary": "var(--fg-secondary)",
+        "fg-muted": "var(--fg-muted)",
         accent: "var(--accent)",
         "accent-hover": "var(--accent-hover)",
-        "accent-ink": "var(--accent-ink)",
-        ok: "var(--ok)",
-        warn: "var(--warn)"
+        "accent-fg": "var(--accent-fg)",
+        positive: "var(--positive)"
       },
       fontFamily: {
-        serif: [
-          '"Instrument Serif"',
-          "Georgia",
-          '"Times New Roman"',
-          "serif"
-        ],
         sans: [
-          '"Plus Jakarta Sans"',
+          "Inter",
           "system-ui",
           "-apple-system",
           "BlinkMacSystemFont",
