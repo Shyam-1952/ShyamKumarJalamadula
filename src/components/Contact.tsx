@@ -107,14 +107,17 @@ export const Contact = () => {
       description="Open to software support, DevOps, cloud, and platform engineering roles—ready to join immediately."
     >
       <div className="grid items-start gap-6 lg:grid-cols-[1.2fr,0.9fr]">
-        {/* Working email composer (opens Gmail Web directly + mailto & copy fallbacks) */}
-        <motion.form
-          onSubmit={handleSendViaGmail}
+        {/* Working email composer wrapped in sleek 1px gradient border frame */}
+        <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.55, ease: EASE_OUT }}
-          className="card-surface space-y-4 p-6 sm:p-8"
+          className="gradient-frame shadow-xl shadow-sky-950/20"
+        >
+        <form
+          onSubmit={handleSendViaGmail}
+          className="card-surface top-accent-line space-y-4 border-0 p-6 sm:p-8"
           noValidate
         >
           <div className="space-y-1">
@@ -248,7 +251,8 @@ export const Contact = () => {
               <span>{feedback.text}</span>
             </p>
           )}
-        </motion.form>
+        </form>
+        </motion.div>
 
         {/* Direct contact channels */}
         <motion.div
@@ -256,7 +260,7 @@ export const Contact = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.55, delay: 0.1, ease: EASE_OUT }}
-          className="card-surface space-y-4 p-6 sm:p-8"
+          className="card-surface top-accent-line space-y-4 p-6 sm:p-8"
         >
           <div className="space-y-1">
             <p className="font-mono text-xs uppercase tracking-[0.16em] text-slate-400">

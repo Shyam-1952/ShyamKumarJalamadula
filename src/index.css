@@ -51,7 +51,46 @@
   }
 
   .card-surface-interactive {
-    @apply rounded-2xl border border-slate-800/80 bg-surface/85 shadow-card backdrop-blur-sm transition-[border-color,background-color,box-shadow] duration-300 ease-out hover:border-sky-500/35 hover:bg-surface-elevated/90 hover:shadow-card-hover;
+    @apply rounded-2xl border border-slate-800/80 bg-surface/85 shadow-card backdrop-blur-sm transition-[border-color,background-color,box-shadow] duration-300 ease-out hover:border-sky-500/40 hover:bg-surface-elevated/90 hover:shadow-card-hover;
+  }
+
+  /* Subtle 1px gradient frame for hero & CTA centerpiece cards */
+  .gradient-frame {
+    position: relative;
+    border-radius: 1rem;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      rgba(56, 189, 248, 0.42),
+      rgba(30, 41, 59, 0.65) 45%,
+      rgba(52, 211, 153, 0.34)
+    );
+  }
+
+  .gradient-frame > * {
+    border-radius: calc(1rem - 1px);
+  }
+
+  .top-accent-line {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .top-accent-line::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(56, 189, 248, 0.65),
+      rgba(52, 211, 153, 0.55),
+      transparent
+    );
+    opacity: 0.7;
+    pointer-events: none;
   }
 
   .spotlight-card {
@@ -69,7 +108,7 @@
     transition: opacity 0.3s ease;
     background: radial-gradient(
       360px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(56, 189, 248, 0.11),
+      rgba(56, 189, 248, 0.13),
       transparent 65%
     );
   }
@@ -81,23 +120,56 @@
   }
 
   .section-band-alt {
-    background-color: rgba(11, 17, 32, 0.45);
-    border-top: 1px solid rgba(30, 41, 59, 0.65);
-    border-bottom: 1px solid rgba(30, 41, 59, 0.65);
+    background: linear-gradient(
+      180deg,
+      rgba(11, 17, 32, 0.55),
+      rgba(8, 13, 25, 0.72)
+    );
+    border-top: 1px solid rgba(56, 189, 248, 0.12);
+    border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+  }
+
+  .ambient-pool-emerald {
+    background: rgba(16, 185, 129, 0.065);
+  }
+
+  .ambient-pool-indigo {
+    background: rgba(99, 102, 241, 0.075);
   }
 }
 
 @layer utilities {
   .bg-grid-blueprint {
     background-image:
-      linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
     background-size: 40px 40px;
   }
 
+  .bg-noise {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
   .mask-radial-fade {
-    mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 35%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 35%, transparent 100%);
+    mask-image: radial-gradient(ellipse 78% 68% at 50% 24%, #000 35%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 78% 68% at 50% 24%, #000 35%, transparent 100%);
+  }
+
+  .marquee-mask {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 10%,
+      #000 90%,
+      transparent
+    );
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 10%,
+      #000 90%,
+      transparent
+    );
   }
 
   .no-scrollbar::-webkit-scrollbar {
@@ -111,7 +183,7 @@
 
 /* ============================================================
    Crisp Light Mode Theme (Linear / Stripe-inspired readability)
-   Note: Code blocks & diagrams keep rich dark contrast intentionally.
+   Note: Code blocks, diagrams & Ten Rings intro keep rich dark contrast.
    ============================================================ */
 html[data-theme="light"] body {
   background-color: #f8fafc;
@@ -127,31 +199,48 @@ html[data-theme="light"] .bg-canvas\/60 {
 
 html[data-theme="light"] .bg-grid-blueprint {
   background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 23, 42, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+}
+
+html[data-theme="light"] .ambient-pool-emerald {
+  background: rgba(16, 185, 129, 0.07);
+}
+
+html[data-theme="light"] .ambient-pool-indigo {
+  background: rgba(14, 165, 233, 0.06);
 }
 
 html[data-theme="light"] .section-band-alt {
-  background-color: #eef2f7;
-  border-top-color: #dbe4ef;
-  border-bottom-color: #dbe4ef;
+  background: linear-gradient(180deg, #eef3f9, #e9eff7);
+  border-top-color: #cbd5e1;
+  border-bottom-color: #cbd5e1;
+}
+
+html[data-theme="light"] .gradient-frame {
+  background: linear-gradient(
+    135deg,
+    rgba(2, 132, 199, 0.45),
+    rgba(203, 213, 225, 0.9) 45%,
+    rgba(5, 150, 105, 0.35)
+  );
 }
 
 html[data-theme="light"] .card-surface,
 html[data-theme="light"] .card-surface-interactive {
-  background-color: rgba(255, 255, 255, 0.95);
+  background-color: rgba(255, 255, 255, 0.96);
   border-color: #dbe4ef;
   box-shadow:
     0 1px 2px rgba(15, 23, 42, 0.04),
-    0 10px 28px -18px rgba(15, 23, 42, 0.16);
+    0 12px 30px -18px rgba(15, 23, 42, 0.16);
 }
 
 html[data-theme="light"] .card-surface-interactive:hover {
   border-color: rgba(2, 132, 199, 0.45);
   background-color: #ffffff;
   box-shadow:
-    0 4px 12px rgba(15, 23, 42, 0.06),
-    0 16px 36px -18px rgba(2, 132, 199, 0.22);
+    0 4px 14px rgba(15, 23, 42, 0.06),
+    0 18px 40px -18px rgba(2, 132, 199, 0.22);
 }
 
 html[data-theme="light"] .spotlight-card::before {
@@ -162,6 +251,7 @@ html[data-theme="light"] .spotlight-card::before {
   );
 }
 
+html[data-theme="light"] .bg-surface\/40,
 html[data-theme="light"] .bg-surface\/70,
 html[data-theme="light"] .bg-surface\/60,
 html[data-theme="light"] .bg-surface\/80,
@@ -181,12 +271,18 @@ html[data-theme="light"] .bg-slate-950\/60 {
   background-color: #f1f5f9;
 }
 
-html[data-theme="light"] .bg-\[\#060a14\]:not(.keep-dark) {
+html[data-theme="light"] .bg-\[\#060a14\]:not(.keep-dark),
+html[data-theme="light"] .bg-\[\#060a14\]\/90 {
   background-color: #f8fafc;
 }
 
 html[data-theme="light"] .bg-\[\#04060d\] {
   background-color: #f1f5f9;
+}
+
+html[data-theme="light"] .ring-surface,
+html[data-theme="light"] .ring-\[\#0b1120\] {
+  --tw-ring-color: #ffffff;
 }
 
 html[data-theme="light"] .border-slate-800,
@@ -243,7 +339,7 @@ html[data-theme="light"] .bg-clip-text.text-transparent {
   background-image: linear-gradient(to right, #0f172a, #0284c7, #0369a1);
 }
 
-/* Preserve crisp dark appearance inside CodeBlock & Architecture SVG */
+/* Preserve crisp dark appearance inside CodeBlock, Architecture SVG & TenRingsIntro */
 html[data-theme="light"] .keep-dark {
   background-color: #060a14 !important;
   border-color: #1e293b !important;
@@ -302,7 +398,9 @@ html[data-theme="light"] .bg-sky-400:hover {
   background-color: #0369a1;
 }
 
-/* Professional restrained motion (disabled under prefers-reduced-motion) */
+/* ============================================================
+   Professional Restrained Keyframes (disabled under reduced motion)
+   ============================================================ */
 @keyframes flow-dash {
   from {
     stroke-dashoffset: 24;
@@ -324,6 +422,33 @@ html[data-theme="light"] .bg-sky-400:hover {
   }
 }
 
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes orbital-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbital-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .animate-flow-dash {
     stroke-dasharray: 6 6;
@@ -337,6 +462,23 @@ html[data-theme="light"] .bg-sky-400:hover {
 
   .animate-slow-breathe {
     animation: slow-breathe 14s ease-in-out infinite;
+  }
+
+  .marquee-track {
+    animation: marquee-scroll 34s linear infinite;
+    will-change: transform;
+  }
+
+  .marquee-mask:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .animate-orbital-slow {
+    animation: orbital-spin 55s linear infinite;
+  }
+
+  .animate-orbital-reverse {
+    animation: orbital-spin-reverse 42s linear infinite;
   }
 }
 
@@ -372,7 +514,8 @@ html[data-theme="light"] .bg-sky-400:hover {
   main,
   .card-surface,
   .card-surface-interactive,
-  .section-band-alt {
+  .section-band-alt,
+  .gradient-frame {
     background: #ffffff !important;
     color: #0f172a !important;
     box-shadow: none !important;

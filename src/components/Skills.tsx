@@ -86,7 +86,7 @@ export const Skills = () => {
         })}
       </div>
 
-      {/* Responsive 3-column bento grid */}
+      {/* Asymmetrical bento grid (Cloud & Networking spans 2 cols in All Stack view) */}
       <div
         id="skills-tabpanel"
         role="tabpanel"
@@ -94,41 +94,50 @@ export const Skills = () => {
         className="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
       >
         <AnimatePresence mode="popLayout">
-          {visibleCategories.map((category) => (
-            <motion.article
-              layout
-              key={category.id}
-              initial={{ opacity: 0, y: 14, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.97 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <SpotlightCard className="card-surface-interactive group flex h-full flex-col gap-5 p-6">
-                <div className="space-y-2.5">
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/90 transition-transform duration-300 group-hover:scale-105 group-hover:border-sky-500/40">
-                    {domainIcons[category.id]}
-                  </div>
-                  <h3 className="font-display text-lg font-semibold text-slate-50">
-                    {category.name}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-slate-400">
-                    {category.description}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {category.items.map((item) => (
-                    <span
-                      key={item}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/70 bg-slate-900/80 px-2.5 py-1 font-mono text-xs text-slate-200 transition-colors hover:border-sky-500/40"
-                    >
-                      <TechIcon name={item} className="h-3.5 w-3.5 text-sky-400" />
-                      <span>{item}</span>
+          {visibleCategories.map((category) => {
+            const isWide = filter === "all" && category.id === "cloud";
+            return (
+              <motion.article
+                layout
+                key={category.id}
+                initial={{ opacity: 0, y: 14, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className={isWide ? "md:col-span-2 lg:col-span-2" : ""}
+              >
+                <SpotlightCard className="card-surface-interactive top-accent-line group flex h-full flex-col gap-5 p-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-2.5">
+                      <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-sky-500/25 bg-sky-500/10 transition-transform duration-300 group-hover:scale-105 group-hover:border-sky-400/50">
+                        {domainIcons[category.id]}
+                      </div>
+                      <h3 className="font-display text-lg font-bold text-slate-50 sm:text-xl">
+                        {category.name}
+                      </h3>
+                      <p className="max-w-lg text-sm leading-relaxed text-slate-400">
+                        {category.description}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full border border-slate-700/80 bg-slate-900/80 px-2.5 py-0.5 font-mono text-xs text-slate-300">
+                      {category.items.length}
                     </span>
-                  ))}
-                </div>
-              </SpotlightCard>
-            </motion.article>
-          ))}
+                  </div>
+                  <div className="mt-auto flex flex-wrap gap-2">
+                    {category.items.map((item) => (
+                      <span
+                        key={item}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/70 bg-slate-900/80 px-2.5 py-1 font-mono text-xs text-slate-200 transition-colors hover:border-sky-500/40"
+                      >
+                        <TechIcon name={item} className="h-3.5 w-3.5 text-sky-400" />
+                        <span>{item}</span>
+                      </span>
+                    ))}
+                  </div>
+                </SpotlightCard>
+              </motion.article>
+            );
+          })}
         </AnimatePresence>
       </div>
     </Section>

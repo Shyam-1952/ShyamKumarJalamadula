@@ -170,14 +170,47 @@ export const Hero = () => {
           </motion.div>
         </div>
 
-        {/* Right: Interactive DevOps Workspace Preview with subtle scroll parallax */}
-        <ParallaxLayer offset={24} className="no-print">
+        {/* Right: Interactive DevOps Workspace Preview echoing the Ten Rings intro */}
+        <ParallaxLayer offset={24} className="no-print relative">
+          {/* Subtle rotating hairline orbital halo behind the terminal card */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 420 420"
+            className="pointer-events-none absolute -right-16 -top-16 hidden h-[420px] w-[420px] opacity-35 sm:block lg:-right-20 lg:-top-20"
+          >
+            <circle
+              cx="210"
+              cy="210"
+              r="188"
+              fill="none"
+              stroke="#38BDF8"
+              strokeOpacity="0.28"
+              strokeWidth="1"
+              strokeDasharray="6 10"
+              style={{ transformOrigin: "210px 210px" }}
+              className="animate-orbital-slow"
+            />
+            <circle
+              cx="210"
+              cy="210"
+              r="152"
+              fill="none"
+              stroke="#34D399"
+              strokeOpacity="0.24"
+              strokeWidth="1"
+              strokeDasharray="18 14"
+              style={{ transformOrigin: "210px 210px" }}
+              className="animate-orbital-reverse"
+            />
+          </svg>
+
           <motion.div
             initial={{ opacity: 0.5, y: 20, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.65, delay: 0.14, ease: EASE_OUT }}
+            className="gradient-frame relative z-10 shadow-2xl shadow-sky-950/30"
           >
-            <SpotlightCard className="card-surface overflow-hidden">
+            <SpotlightCard className="card-surface top-accent-line overflow-hidden border-0">
             <div className="flex flex-col gap-3 border-b border-slate-800/90 bg-slate-900/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-center gap-2">
                 <IconTerminal className="h-4 w-4 shrink-0 text-sky-400" />
@@ -375,10 +408,10 @@ export const Hero = () => {
       >
         {heroMetrics.map((metric) => (
           <motion.div key={metric.label} variants={staggerItem}>
-            <SpotlightCard className="card-surface-interactive flex h-full flex-col gap-1 p-5 sm:p-6">
+            <SpotlightCard className="card-surface-interactive top-accent-line flex h-full flex-col gap-1 p-5 sm:p-6">
               <AnimatedStat
                 value={metric.value}
-                className="font-display text-3xl font-bold tracking-tight text-slate-50"
+                className="font-display text-3xl font-extrabold tracking-tight text-slate-50 sm:text-4xl"
               />
               <span className="text-sm font-semibold text-sky-300">
                 {metric.label}

@@ -4,7 +4,7 @@ import { caseStudies } from "../data/caseStudies";
 import { handleTabKeyDown } from "../utils/tabs";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { CodeBlock } from "./CodeBlock";
-import { IconCheckCircle, IconChevronRight } from "./Icons";
+import { IconCheckCircle } from "./Icons";
 import { EASE_OUT, staggerContainer, staggerItem } from "./MotionPrimitives";
 import { Section } from "./Section";
 
@@ -111,7 +111,7 @@ export const CaseStudies = () => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: "some" }}
         transition={{ duration: 0.55, delay: 0.08, ease: EASE_OUT }}
-        className="card-surface overflow-hidden"
+        className="card-surface top-accent-line overflow-hidden"
       >
         <div className="flex flex-col gap-4 border-b border-slate-800/80 bg-slate-900/50 p-5 sm:px-7 lg:flex-row lg:items-center lg:justify-between">
           <div>
@@ -234,12 +234,14 @@ export const CaseStudies = () => {
                       Engineering Approach
                     </h4>
                     <ul className="mt-3 space-y-3">
-                      {active.approach.map((step) => (
+                      {active.approach.map((step, i) => (
                         <li
                           key={step}
-                          className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-200"
+                          className="flex items-start gap-3 text-sm leading-relaxed text-slate-200"
                         >
-                          <IconChevronRight className="mt-1 h-4 w-4 shrink-0 text-sky-400" />
+                          <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-sky-500/35 bg-sky-500/10 font-mono text-xs font-semibold text-sky-300">
+                            {i + 1}
+                          </span>
                           <span>{step}</span>
                         </li>
                       ))}

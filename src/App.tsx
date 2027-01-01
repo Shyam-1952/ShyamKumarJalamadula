@@ -1,3 +1,4 @@
+import { TechMarquee } from "./components/TechMarquee";
 import {
   MotionConfig,
   motion,
@@ -12,7 +13,6 @@ import { Contact } from "./components/Contact";
 import { Experience } from "./components/Experience";
 import { Footer } from "./components/Footer";
 import { Hero } from "./components/Hero";
-import { SectionDivider } from "./components/MotionPrimitives";
 import { Navbar } from "./components/Navbar";
 import { Skills } from "./components/Skills";
 import { TenRingsIntro } from "./components/TenRingsIntro";
@@ -39,7 +39,7 @@ const Band = ({
   alt?: boolean;
   children: ReactNode;
 }) => (
-  <div className={alt ? "section-band-alt" : undefined}>
+  <div className={alt ? "section-band-alt relative" : "relative"}>
     <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">{children}</div>
   </div>
 );
@@ -56,9 +56,9 @@ function App() {
 
   const reducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
-  const gridY = useTransform(scrollYProgress, [0, 1], [0, -110]);
-  const glowY = useTransform(scrollYProgress, [0, 0.5], [0, 120]);
-  const glowOpacity = useTransform(scrollYProgress, [0, 0.45], [0.95, 0.25]);
+  const gridY = useTransform(scrollYProgress, [0, 1], [0, -140]);
+  const glowY = useTransform(scrollYProgress, [0, 0.6], [0, 150]);
+  const glowOpacity = useTransform(scrollYProgress, [0, 0.5], [0.95, 0.25]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -90,7 +90,7 @@ function App() {
         <TenRingsIntro key={introRunKey} onComplete={handleIntroComplete} />
       )}
 
-      <div className="relative isolate min-h-screen bg-canvas text-slate-100">
+      <div className="relative isolate min-h-screen overflow-x-clip bg-canvas text-slate-100">
         {/* Accessible skip link */}
         <a
           href="#main-content"
@@ -99,14 +99,14 @@ function App() {
           Skip to main content
         </a>
 
-        {/* Scroll-linked parallax architectural backdrop */}
+        {/* Layered atmospheric backdrop: blueprint grid, ambient pools & micro-grain */}
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[820px] overflow-hidden"
+          className="no-print pointer-events-none fixed inset-0 z-0 overflow-hidden"
         >
           <motion.div
             style={reducedMotion ? undefined : { y: gridY }}
-            className="bg-grid-blueprint mask-radial-fade absolute inset-0 opacity-80 will-change-transform"
+            className="bg-grid-blueprint mask-radial-fade absolute inset-x-0 top-0 h-[860px] opacity-85 will-change-transform"
           />
           <motion.div
             style={
@@ -114,8 +114,11 @@ function App() {
                 ? undefined
                 : { y: glowY, opacity: glowOpacity }
             }
-            className="animate-slow-breathe absolute left-1/2 top-[-220px] h-[520px] w-[960px] -translate-x-1/2 rounded-full bg-sky-500/[0.09] blur-[120px] will-change-transform"
+            className="animate-slow-breathe absolute left-1/2 top-[-220px] h-[540px] w-[980px] -translate-x-1/2 rounded-full bg-sky-500/[0.11] blur-[120px] will-change-transform"
           />
+          <div className="ambient-pool-emerald absolute -left-48 top-[38%] h-[420px] w-[420px] rounded-full blur-[120px]" />
+          <div className="ambient-pool-indigo absolute -right-48 top-[68%] h-[460px] w-[460px] rounded-full blur-[130px]" />
+          <div className="bg-noise absolute inset-0 opacity-[0.025]" />
         </div>
 
         <Navbar
@@ -129,16 +132,21 @@ function App() {
           <Band>
             <Hero />
           </Band>
-          <SectionDivider />
+
+          <TechMarquee />
+
           <Band>
             <Skills />
           </Band>
+
           <Band alt>
             <Experience />
           </Band>
+
           <Band>
             <CaseStudies />
           </Band>
+
           <Band alt>
             <Contact />
           </Band>

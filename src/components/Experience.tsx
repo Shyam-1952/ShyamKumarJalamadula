@@ -61,12 +61,16 @@ export const Experience = () => {
           return (
             <SpotlightCard
               key={`${exp.company}-${exp.period}`}
-              className="card-surface space-y-6 p-6 sm:p-8"
+              className="card-surface top-accent-line relative space-y-6 p-6 sm:p-8"
             >
               <div className="flex flex-col gap-4 border-b border-slate-800/80 pb-6 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-400">
+                  <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-sky-500/35 bg-sky-500/10 text-sky-400 shadow-[0_0_24px_-8px_rgba(56,189,248,0.65)]">
                     <IconBriefcase className="h-5 w-5" />
+                    <span
+                      aria-hidden="true"
+                      className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0b1120]"
+                    />
                   </div>
                   <div className="space-y-1">
                     <h3 className="font-display text-lg font-bold text-slate-50 sm:text-xl">
@@ -98,15 +102,18 @@ export const Experience = () => {
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, amount: "some" }}
-                className="space-y-3"
+                className="relative space-y-3 border-l border-sky-500/25 pl-5"
               >
                 {exp.highlights.map((item) => (
                   <motion.li
                     key={item}
                     variants={staggerItem}
-                    className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-200"
+                    className="relative text-sm leading-relaxed text-slate-200"
                   >
-                    <IconChevronRight className="mt-1 h-4 w-4 shrink-0 text-sky-400" />
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-[24.5px] top-[9px] h-2 w-2 rounded-full bg-sky-400 ring-4 ring-surface"
+                    />
                     <span>{item}</span>
                   </motion.li>
                 ))}
@@ -215,13 +222,14 @@ export const Experience = () => {
           </aside>
 
           {portfolioProject && (
-            <SpotlightCard className="card-surface-interactive space-y-4 p-6">
+            <SpotlightCard className="card-surface-interactive top-accent-line space-y-4 p-6">
               <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-mono text-xs text-sky-400">
-                    Personal Project
-                  </p>
-                  <h3 className="mt-0.5 font-display text-lg font-bold text-slate-50">
+                <div className="space-y-1">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-xs text-emerald-300">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                    Live on GitHub Pages
+                  </span>
+                  <h3 className="font-display text-lg font-bold text-slate-50">
                     {portfolioProject.name}
                   </h3>
                 </div>
