@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { focusAreas } from "../data/experience";
-import { aboutCopy, certifications, education } from "../data/profile";
+import { aboutCopy, certifications, education, profile } from "../data/profile";
 import { DevOpsTerminal } from "./DevOpsTerminal";
 import {
   DirectionalRule,
@@ -71,7 +71,20 @@ export const About = ({ onReplayIntro }: { onReplayIntro: () => void }) => {
               {aboutCopy.facts.map((fact) => (
                 <motion.div key={fact.label} variants={itemLift} className="space-y-0.5">
                   <dt className="text-xs text-fg-muted">{fact.label}</dt>
-                  <dd className="text-sm font-medium text-fg">{fact.value}</dd>
+                  <dd className="text-sm font-medium text-fg">
+                    {fact.label === "Location" ? (
+                      <a
+                        href={profile.locationUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link-shift hover:text-accent"
+                      >
+                        {fact.value}
+                      </a>
+                    ) : (
+                      fact.value
+                    )}
+                  </dd>
                 </motion.div>
               ))}
             </motion.dl>

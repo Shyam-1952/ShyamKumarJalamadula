@@ -416,7 +416,14 @@ export const Contact = () => {
               <div>
                 <dt className="text-xs text-fg-muted">Location</dt>
                 <dd className="mt-0.5 text-sm font-medium text-fg">
-                  {profile.location}
+                  <a
+                    href={profile.locationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-shift hover:text-accent"
+                  >
+                    {profile.location}
+                  </a>
                 </dd>
               </div>
               <div>

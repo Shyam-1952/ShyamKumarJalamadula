@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { experiences } from "../data/experience";
+import { profile } from "../data/profile";
 import {
   DirectionalRule,
   HeadingReveal,
@@ -53,7 +54,15 @@ export const Experience = () => (
                   {exp.company}
                 </p>
                 <p className="text-xs text-fg-muted">
-                  {exp.focus} · {exp.type} · {exp.location}
+                  {exp.focus} · {exp.type} ·{" "}
+                  <a
+                    href={profile.locationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-shift hover:text-accent"
+                  >
+                    {exp.location}
+                  </a>
                 </p>
               </div>
               <p className="max-w-[52ch] pt-1 text-sm leading-[1.7] text-fg-secondary">

@@ -18,7 +18,15 @@ export const Footer = () => {
         <div className="space-y-1">
           <p className="text-sm font-medium text-fg">{profile.name}</p>
           <p className="text-xs text-fg-muted">
-            © {year} · {profile.roleTitle} · {profile.location}
+            © {year} · {profile.roleTitle} ·{" "}
+            <a
+              href={profile.locationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-shift hover:text-fg"
+            >
+              {profile.location}
+            </a>
           </p>
         </div>
 

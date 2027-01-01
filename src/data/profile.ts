@@ -26,6 +26,7 @@ export const profile = {
   headline:
     "Keeping software dependable and Azure delivery predictable through automation.",
   location: "Angamaly, Kochi, Kerala",
+  locationUrl: "https://maps.app.goo.gl/T9jFAcCS5QqHBh1V8",
   availability: "Available immediately",
   email: "j.shyam9999@gmail.com",
   phone: "+91 84640 39260",

@@ -69,7 +69,14 @@ export const Hero = ({ onReplayIntro }: { onReplayIntro: () => void }) => {
                   <span className="h-1.5 w-1.5 rounded-full bg-positive" aria-hidden="true" />
                   {profile.availability}
                 </span>
-                <span>{profile.location}</span>
+                <a
+                  href={profile.locationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-shift hover:text-fg"
+                >
+                  <span>{profile.location}</span>
+                </a>
               </motion.div>
 
               <div className="space-y-3">
