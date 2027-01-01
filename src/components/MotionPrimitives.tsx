@@ -48,7 +48,7 @@ export const MOTION = {
     tight: 0.05,
     list: 0.065
   }
-} as const;
+};
 
 export const VIEWPORT_ONCE = { once: true, amount: "some" as const };
 
