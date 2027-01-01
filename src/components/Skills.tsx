@@ -7,10 +7,11 @@ import {
 } from "../data/skills";
 import { handleTabKeyDown } from "../utils/tabs";
 import {
-  EASE_OUT,
-  RuleDraw,
-  SPRING_INDICATOR,
-  fadeUp
+  DirectionalRule,
+  HeadingReveal,
+  MOTION,
+  VIEWPORT_ONCE,
+  itemLift
 } from "./MotionPrimitives";
 
 const SKILL_KEYS = skillFilters.map((f) => f.key);
@@ -30,18 +31,12 @@ export const Skills = () => {
       className="scroll-mt-14 py-20 sm:py-24"
     >
       <div className="container-page space-y-8">
-        <RuleDraw />
+        <DirectionalRule />
 
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: "some" }}
-          className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between"
-        >
+        <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1.5">
             <h2 id="skills-heading" className="text-xl font-semibold text-fg sm:text-2xl">
-              Technical skills
+              <HeadingReveal>Technical skills</HeadingReveal>
             </h2>
             <p className="text-sm text-fg-muted">
               Cloud infrastructure, delivery automation, containers, security, and operations.
@@ -76,7 +71,7 @@ export const Skills = () => {
                   {active && (
                     <motion.span
                       layoutId="skills-filter-underline"
-                      transition={SPRING_INDICATOR}
+                      transition={MOTION.springIndicator}
                       className="absolute inset-x-0 bottom-[-1px] h-[2px] rounded-full bg-accent sm:bottom-[-4px]"
                     />
                   )}
@@ -84,9 +79,13 @@ export const Skills = () => {
               );
             })}
           </div>
-        </motion.div>
+        </div>
 
-        <div
+        <motion.div
+          variants={itemLift}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT_ONCE}
           id="skills-tabpanel"
           role="tabpanel"
           aria-labelledby={`skills-tab-${filter}`}
@@ -103,7 +102,7 @@ export const Skills = () => {
                 transition={{
                   duration: 0.28,
                   delay: rowIdx * 0.03,
-                  ease: EASE_OUT
+                  ease: MOTION.ease
                 }}
                 className="grid gap-3 py-5 md:grid-cols-12 md:items-start md:gap-8"
               >
@@ -129,7 +128,7 @@ export const Skills = () => {
               </motion.div>
             ))}
           </AnimatePresence>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

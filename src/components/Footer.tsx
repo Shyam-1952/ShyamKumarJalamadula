@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { navLinks, profile } from "../data/profile";
 import { IconArrowUp, IconGitHub, IconLinkedIn } from "./Icons";
-import { EASE_OUT } from "./MotionPrimitives";
+import { MOTION, VIEWPORT_ONCE } from "./MotionPrimitives";
 
 export const Footer = () => {
   const year = new Date().getFullYear();
@@ -10,8 +10,8 @@ export const Footer = () => {
     <motion.footer
       initial={{ opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.45, ease: EASE_OUT }}
+      viewport={VIEWPORT_ONCE}
+      transition={{ duration: 0.45, ease: MOTION.ease }}
       className="border-t border-border bg-bg"
     >
       <div className="container-page flex flex-col gap-6 py-10 sm:flex-row sm:items-center sm:justify-between">
@@ -28,7 +28,7 @@ export const Footer = () => {
               <a
                 key={link.id}
                 href={link.href}
-                className="text-xs font-medium text-fg-muted transition-colors hover:text-fg"
+                className="link-shift text-xs font-medium text-fg-muted hover:text-fg"
               >
                 {link.label}
               </a>

@@ -2,12 +2,15 @@ import { motion } from "framer-motion";
 import { focusAreas } from "../data/experience";
 import { aboutCopy, certifications, education } from "../data/profile";
 import {
-  EASE_OUT,
-  RuleDraw,
-  fadeUp,
-  staggerContainer,
-  staggerItem
+  DirectionalRule,
+  HeadingReveal,
+  MOTION,
+  VIEWPORT_ONCE,
+  itemLift,
+  makeStagger
 } from "./MotionPrimitives";
+
+const staggerList = makeStagger(MOTION.stagger.list, 0.04);
 
 export const About = () => {
   const hasCredentials = education.length > 0 || certifications.length > 0;
@@ -19,31 +22,25 @@ export const About = () => {
       className="scroll-mt-14 py-20 sm:py-24"
     >
       <div className="container-page space-y-12">
-        <RuleDraw />
+        <DirectionalRule />
 
         <div className="grid gap-8 md:grid-cols-12 md:gap-10">
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: "some" }}
-            className="md:col-span-3"
-          >
+          <div className="md:col-span-3">
             <h2 id="about-heading" className="text-sm font-semibold text-fg">
-              About
+              <HeadingReveal>About</HeadingReveal>
             </h2>
-          </motion.div>
+          </div>
 
           <div className="space-y-8 md:col-span-9">
             <motion.div
-              variants={staggerContainer}
+              variants={staggerList}
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true, amount: "some" }}
+              viewport={VIEWPORT_ONCE}
               className="max-w-[65ch] space-y-4"
             >
               <motion.p
-                variants={staggerItem}
+                variants={itemLift}
                 className="text-base font-medium leading-[1.65] text-fg sm:text-lg"
               >
                 {aboutCopy.lead}
@@ -51,7 +48,7 @@ export const About = () => {
               {aboutCopy.paragraphs.map((para) => (
                 <motion.p
                   key={para.slice(0, 24)}
-                  variants={staggerItem}
+                  variants={itemLift}
                   className="text-[15px] leading-[1.7] text-fg-secondary"
                 >
                   {para}
@@ -59,55 +56,39 @@ export const About = () => {
               ))}
             </motion.div>
 
-            <RuleDraw delay={0.08} />
+            <DirectionalRule delay={0.06} />
 
             <motion.dl
-              variants={staggerContainer}
+              variants={makeStagger(MOTION.stagger.tight, 0.04)}
               initial="hidden"
               whileInView="visible"
-              viewport={{ once: true, amount: "some" }}
+              viewport={VIEWPORT_ONCE}
               className="grid gap-x-8 gap-y-4 sm:grid-cols-2"
             >
               {aboutCopy.facts.map((fact) => (
-                <motion.div
-                  key={fact.label}
-                  variants={staggerItem}
-                  className="space-y-0.5"
-                >
+                <motion.div key={fact.label} variants={itemLift} className="space-y-0.5">
                   <dt className="text-xs text-fg-muted">{fact.label}</dt>
                   <dd className="text-sm font-medium text-fg">{fact.value}</dd>
                 </motion.div>
               ))}
             </motion.dl>
 
-            <RuleDraw delay={0.12} />
+            <DirectionalRule delay={0.08} />
 
             <div className="space-y-4">
-              <motion.h3
-                initial={{ opacity: 0, y: 8 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: "some" }}
-                transition={{ duration: 0.4, ease: EASE_OUT }}
-                className="text-xs font-medium text-fg-muted"
-              >
-                How I approach platform work
-              </motion.h3>
+              <h3 className="text-xs font-medium text-fg-muted">
+                <HeadingReveal>How I approach platform work</HeadingReveal>
+              </h3>
               <motion.div
-                variants={staggerContainer}
+                variants={staggerList}
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true, amount: "some" }}
+                viewport={VIEWPORT_ONCE}
                 className="grid gap-6 sm:grid-cols-3"
               >
                 {focusAreas.map((area) => (
-                  <motion.div
-                    key={area.title}
-                    variants={staggerItem}
-                    className="space-y-1.5"
-                  >
-                    <h4 className="text-sm font-semibold text-fg">
-                      {area.title}
-                    </h4>
+                  <motion.div key={area.title} variants={itemLift} className="space-y-1.5">
+                    <h4 className="text-sm font-semibold text-fg">{area.title}</h4>
                     <p className="text-xs leading-relaxed text-fg-muted">
                       {area.description}
                     </p>
@@ -118,28 +99,24 @@ export const About = () => {
 
             {hasCredentials && (
               <>
-                <RuleDraw delay={0.1} />
+                <DirectionalRule delay={0.08} />
                 <motion.div
-                  variants={staggerContainer}
+                  variants={staggerList}
                   initial="hidden"
                   whileInView="visible"
-                  viewport={{ once: true, amount: "some" }}
+                  viewport={VIEWPORT_ONCE}
                   className="grid gap-8 sm:grid-cols-2"
                 >
                   {education.length > 0 && (
-                    <motion.div variants={staggerItem} className="space-y-3">
-                      <h3 className="text-xs font-medium text-fg-muted">
-                        Education
-                      </h3>
+                    <motion.div variants={itemLift} className="space-y-3">
+                      <h3 className="text-xs font-medium text-fg-muted">Education</h3>
                       <div className="space-y-4">
                         {education.map((item) => (
                           <div key={`${item.title}-${item.issuer}`} className="space-y-0.5">
                             <p className="text-sm font-semibold text-fg">{item.title}</p>
                             <p className="text-xs text-fg-secondary">{item.issuer}</p>
                             <p className="font-mono text-xs text-fg-muted">{item.period}</p>
-                            {item.detail && (
-                              <p className="text-xs text-fg-muted">{item.detail}</p>
-                            )}
+                            {item.detail && <p className="text-xs text-fg-muted">{item.detail}</p>}
                           </div>
                         ))}
                       </div>
@@ -147,19 +124,15 @@ export const About = () => {
                   )}
 
                   {certifications.length > 0 && (
-                    <motion.div variants={staggerItem} className="space-y-3">
-                      <h3 className="text-xs font-medium text-fg-muted">
-                        Certifications
-                      </h3>
+                    <motion.div variants={itemLift} className="space-y-3">
+                      <h3 className="text-xs font-medium text-fg-muted">Certifications</h3>
                       <div className="space-y-4">
                         {certifications.map((item) => (
                           <div key={`${item.title}-${item.issuer}`} className="space-y-0.5">
                             <p className="text-sm font-semibold text-fg">{item.title}</p>
                             <p className="text-xs text-fg-secondary">{item.issuer}</p>
                             <p className="font-mono text-xs text-fg-muted">{item.period}</p>
-                            {item.detail && (
-                              <p className="text-xs text-fg-muted">{item.detail}</p>
-                            )}
+                            {item.detail && <p className="text-xs text-fg-muted">{item.detail}</p>}
                           </div>
                         ))}
                       </div>

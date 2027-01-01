@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { navLinks, profile } from "../data/profile";
 import type { Theme } from "../utils/useTheme";
 import { BrandMark, IconMenu, IconMoon, IconSearch, IconSun, IconX } from "./Icons";
-import { EASE_OUT, SPRING_INDICATOR } from "./MotionPrimitives";
+import { MOTION } from "./MotionPrimitives";
 
 type NavbarProps = {
   theme: Theme;
@@ -109,7 +109,7 @@ export const Navbar = ({
     <motion.header
       initial={reduced ? false : { y: -12, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.42, ease: EASE_OUT }}
+      transition={{ duration: 0.42, ease: MOTION.ease }}
       style={{ backgroundColor: "var(--nav-bg)" }}
       className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-colors duration-200 ${
         scrolled || mobileOpen ? "border-border" : "border-transparent"
@@ -146,7 +146,7 @@ export const Navbar = ({
                 {isActive && (
                   <motion.span
                     layoutId="nav-active-pill"
-                    transition={SPRING_INDICATOR}
+                    transition={MOTION.springIndicator}
                     className="absolute inset-0 -z-10 rounded-md bg-surface-hover"
                   />
                 )}
@@ -180,7 +180,7 @@ export const Navbar = ({
                 initial={reduced ? false : { opacity: 0, rotate: -35, scale: 0.7 }}
                 animate={{ opacity: 1, rotate: 0, scale: 1 }}
                 exit={reduced ? undefined : { opacity: 0, rotate: 35, scale: 0.7 }}
-                transition={{ duration: 0.18, ease: EASE_OUT }}
+                transition={{ duration: 0.18, ease: MOTION.ease }}
                 className="inline-flex"
               >
                 {theme === "dark" ? <IconSun /> : <IconMoon />}
@@ -229,7 +229,7 @@ export const Navbar = ({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.24, ease: EASE_OUT }}
+            transition={{ duration: 0.24, ease: MOTION.ease }}
             className="overflow-hidden border-t border-border bg-bg md:hidden"
           >
             <div className="container-page flex flex-col gap-1 py-4">
@@ -241,7 +241,7 @@ export const Navbar = ({
                     href={link.href}
                     initial={reduced ? false : { opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: idx * 0.035, duration: 0.22, ease: EASE_OUT }}
+                    transition={{ delay: idx * 0.035, duration: 0.22, ease: MOTION.ease }}
                     onClick={() => handleNavClick(link.id)}
                     className={`rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                       isActive
@@ -257,7 +257,7 @@ export const Navbar = ({
                 type="button"
                 initial={reduced ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: navLinks.length * 0.035, duration: 0.22, ease: EASE_OUT }}
+                transition={{ delay: navLinks.length * 0.035, duration: 0.22, ease: MOTION.ease }}
                 onClick={() => {
                   setMobileOpen(false);
                   onOpenPalette();

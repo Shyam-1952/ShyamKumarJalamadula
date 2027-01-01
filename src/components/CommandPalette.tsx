@@ -16,7 +16,7 @@ import {
   IconSun,
   IconX
 } from "./Icons";
-import { EASE_OUT, SPRING_INDICATOR } from "./MotionPrimitives";
+import { MOTION } from "./MotionPrimitives";
 
 type CommandPaletteProps = {
   open: boolean;
@@ -222,7 +222,7 @@ export const CommandPalette = ({
             initial={{ opacity: 0, scale: 0.98, y: -6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98, y: -6 }}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
+            transition={{ duration: 0.2, ease: MOTION.ease }}
             onClick={(e) => e.stopPropagation()}
             onKeyDown={handleKeyDown}
             className="w-full max-w-lg overflow-hidden rounded-xl border border-border-strong bg-bg shadow-2xl"
@@ -279,7 +279,7 @@ export const CommandPalette = ({
                         {selected && (
                           <motion.span
                             layoutId="palette-active-row"
-                            transition={SPRING_INDICATOR}
+                            transition={MOTION.springIndicator}
                             className="absolute inset-0 -z-10 rounded-lg bg-surface-hover"
                           />
                         )}

@@ -5,10 +5,11 @@ import { handleTabKeyDown } from "../utils/tabs";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { CodeBlock } from "./CodeBlock";
 import {
-  EASE_OUT,
-  RuleDraw,
-  SPRING_INDICATOR,
-  fadeUp
+  DirectionalRule,
+  HeadingReveal,
+  MOTION,
+  VIEWPORT_ONCE,
+  itemLift
 } from "./MotionPrimitives";
 
 type ViewMode = "overview" | "architecture" | "config";
@@ -43,29 +44,23 @@ export const CaseStudies = () => {
       className="scroll-mt-14 py-20 sm:py-24"
     >
       <div className="container-page space-y-8">
-        <RuleDraw />
+        <DirectionalRule />
 
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: "some" }}
-          className="space-y-1.5 pt-2"
-        >
+        <div className="space-y-1.5 pt-2">
           <h2 id="case-studies-heading" className="text-xl font-semibold text-fg sm:text-2xl">
-            Case studies
+            <HeadingReveal>Case studies</HeadingReveal>
           </h2>
           <p className="max-w-[58ch] text-sm text-fg-muted">
             Detailed walkthroughs of real pipeline and infrastructure workflows.
           </p>
-        </motion.div>
+        </div>
 
         {/* Case study selector with smooth spring active highlight */}
         <motion.div
-          variants={fadeUp}
+          variants={itemLift}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: "some" }}
+          viewport={VIEWPORT_ONCE}
           role="tablist"
           aria-label="Choose a case study"
           className="no-print grid gap-3 sm:grid-cols-2"
@@ -116,10 +111,10 @@ export const CaseStudies = () => {
           id="cs-workbench-panel"
           role="tabpanel"
           aria-labelledby={`cs-tab-${selectedId}`}
-          variants={fadeUp}
+          variants={itemLift}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: "some" }}
+          viewport={VIEWPORT_ONCE}
           className="space-y-6 rounded-lg border border-border bg-bg p-5 sm:p-7"
         >
           <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
@@ -153,7 +148,7 @@ export const CaseStudies = () => {
                     {activeMode && (
                       <motion.span
                         layoutId="cs-mode-indicator"
-                        transition={SPRING_INDICATOR}
+                        transition={MOTION.springIndicator}
                         className="absolute inset-0 -z-10 rounded-md bg-bg shadow-sm"
                       />
                     )}
@@ -177,7 +172,7 @@ export const CaseStudies = () => {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.22, ease: EASE_OUT }}
+                  transition={{ duration: 0.22, ease: MOTION.ease }}
                   className="space-y-6"
                 >
                   <dl className="grid gap-4 border-b border-border pb-6 sm:grid-cols-3">
@@ -240,7 +235,7 @@ export const CaseStudies = () => {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.24, ease: EASE_OUT }}
+                  transition={{ duration: 0.24, ease: MOTION.ease }}
                   className="space-y-3"
                 >
                   <p className="text-sm text-fg-muted">
@@ -257,7 +252,7 @@ export const CaseStudies = () => {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.22, ease: EASE_OUT }}
+                  transition={{ duration: 0.22, ease: MOTION.ease }}
                   className="space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -282,7 +277,7 @@ export const CaseStudies = () => {
                               {selected && (
                                 <motion.span
                                   layoutId="cs-file-pill"
-                                  transition={SPRING_INDICATOR}
+                                  transition={MOTION.springIndicator}
                                   className="absolute inset-0 -z-10 rounded-md border border-border-strong bg-surface"
                                 />
                               )}
@@ -299,7 +294,7 @@ export const CaseStudies = () => {
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
-                      transition={{ duration: 0.18, ease: EASE_OUT }}
+                      transition={{ duration: 0.18, ease: MOTION.ease }}
                     >
                       <CodeBlock
                         filename={currentSnippet.filename}

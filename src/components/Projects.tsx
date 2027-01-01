@@ -4,25 +4,26 @@ import { projects, type Project } from "../data/projects";
 import { CodeBlock } from "./CodeBlock";
 import { IconArrowUpRight, IconCode, IconGitHub, IconX } from "./Icons";
 import {
-  ClipReveal,
-  EASE_OUT,
-  RuleDraw,
-  SPRING_INDICATOR,
-  SubtleParallax,
-  fadeUp
+  DirectionalRule,
+  HeadingReveal,
+  MOTION,
+  ScrollMaskFrame,
+  TiltShowcaseCard,
+  VIEWPORT_ONCE,
+  itemLift
 } from "./MotionPrimitives";
 
 const ProjectPreview = ({ kind }: { kind: Project["previewKind"] }) => {
   if (kind === "platform") {
     return (
-      <div
-        aria-hidden="true"
-        className="group overflow-hidden rounded-lg border border-border bg-surface p-5 transition-colors duration-300 hover:border-border-strong sm:p-8"
-      >
-        <SubtleParallax range={8}>
+      <TiltShowcaseCard>
+        <div
+          aria-hidden="true"
+          className="group overflow-hidden rounded-lg border border-border bg-surface p-5 transition-colors duration-300 hover:border-border-strong sm:p-8"
+        >
           <svg
             viewBox="0 0 640 240"
-            className="h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.018]"
+            className="h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.015]"
           >
             <rect x="8" y="8" width="624" height="224" rx="8" fill="var(--bg)" stroke="var(--border)" />
             <line x1="8" y1="44" x2="632" y2="44" stroke="var(--border)" />
@@ -99,20 +100,20 @@ const ProjectPreview = ({ kind }: { kind: Project["previewKind"] }) => {
               prod
             </text>
           </svg>
-        </SubtleParallax>
-      </div>
+        </div>
+      </TiltShowcaseCard>
     );
   }
 
   return (
-    <div
-      aria-hidden="true"
-      className="group overflow-hidden rounded-lg border border-border bg-surface p-5 transition-colors duration-300 hover:border-border-strong sm:p-8"
-    >
-      <SubtleParallax range={8}>
+    <TiltShowcaseCard>
+      <div
+        aria-hidden="true"
+        className="group overflow-hidden rounded-lg border border-border bg-surface p-5 transition-colors duration-300 hover:border-border-strong sm:p-8"
+      >
         <svg
           viewBox="0 0 640 240"
-          className="h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.018]"
+          className="h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.015]"
         >
           <rect x="8" y="8" width="624" height="224" rx="8" fill="var(--bg)" stroke="var(--border)" />
           <line x1="8" y1="44" x2="632" y2="44" stroke="var(--border)" />
@@ -147,8 +148,8 @@ const ProjectPreview = ({ kind }: { kind: Project["previewKind"] }) => {
             vite build → live
           </text>
         </svg>
-      </SubtleParallax>
-    </div>
+      </div>
+    </TiltShowcaseCard>
   );
 };
 
@@ -163,23 +164,17 @@ export const Projects = () => {
       className="scroll-mt-14 py-20 sm:py-24"
     >
       <div className="container-page space-y-12">
-        <RuleDraw />
+        <DirectionalRule />
 
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: "some" }}
-          className="space-y-1.5"
-        >
+        <div className="space-y-1.5">
           <h2 id="projects-heading" className="text-xl font-semibold text-fg sm:text-2xl">
-            Selected work
+            <HeadingReveal>Selected work</HeadingReveal>
           </h2>
           <p className="max-w-[58ch] text-sm text-fg-muted">
             Production platform engineering and open-source work with sanitized
             configurations and real workflow code.
           </p>
-        </motion.div>
+        </div>
 
         <div className="space-y-16">
           {projects.map((project, index) => {
@@ -189,17 +184,18 @@ export const Projects = () => {
 
             return (
               <article key={project.id} className="space-y-6">
-                {index > 0 && <RuleDraw className="mb-10" />}
+                {index > 0 && <DirectionalRule className="mb-10" />}
 
-                <ClipReveal delay={0.04}>
+                {/* Scroll-scrubbed clip-path reveal + pointer-only 3D tilt */}
+                <ScrollMaskFrame>
                   <ProjectPreview kind={project.previewKind} />
-                </ClipReveal>
+                </ScrollMaskFrame>
 
                 <motion.div
-                  variants={fadeUp}
+                  variants={itemLift}
                   initial="hidden"
                   whileInView="visible"
-                  viewport={{ once: true, amount: "some" }}
+                  viewport={VIEWPORT_ONCE}
                   className="grid gap-8 md:grid-cols-12"
                 >
                   <div className="space-y-2 md:col-span-5">
@@ -298,7 +294,7 @@ export const Projects = () => {
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
                       transition={{
-                        height: { duration: 0.34, ease: EASE_OUT },
+                        height: { duration: 0.34, ease: MOTION.ease },
                         opacity: { duration: 0.22, ease: "easeOut" }
                       }}
                       className="no-print overflow-hidden"
@@ -327,7 +323,7 @@ export const Projects = () => {
                                   {selected && (
                                     <motion.span
                                       layoutId={`proj-file-pill-${project.id}`}
-                                      transition={SPRING_INDICATOR}
+                                      transition={MOTION.springIndicator}
                                       className="absolute inset-0 -z-10 rounded-md border border-border-strong bg-surface"
                                     />
                                   )}
@@ -343,7 +339,7 @@ export const Projects = () => {
                             initial={{ opacity: 0, y: 6 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -4 }}
-                            transition={{ duration: 0.18, ease: EASE_OUT }}
+                            transition={{ duration: 0.18, ease: MOTION.ease }}
                           >
                             <CodeBlock
                               filename={snippet.filename}

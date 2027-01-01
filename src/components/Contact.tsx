@@ -12,7 +12,13 @@ import {
   IconMail,
   IconPhone
 } from "./Icons";
-import { EASE_OUT, RuleDraw, fadeUp } from "./MotionPrimitives";
+import {
+  DirectionalRule,
+  HeadingReveal,
+  MOTION,
+  VIEWPORT_ONCE,
+  itemLift
+} from "./MotionPrimitives";
 
 const DEFAULT_SUBJECT = `Opportunity — ${profile.focusArea}`;
 
@@ -165,29 +171,23 @@ export const Contact = () => {
       className="scroll-mt-14 py-20 sm:py-24"
     >
       <div className="container-page space-y-8">
-        <RuleDraw />
+        <DirectionalRule />
 
-        <motion.div
-          variants={fadeUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: "some" }}
-          className="space-y-1.5 pt-2"
-        >
+        <div className="space-y-1.5 pt-2">
           <h2 id="contact-heading" className="text-xl font-semibold text-fg sm:text-2xl">
-            Contact
+            <HeadingReveal>Contact</HeadingReveal>
           </h2>
           <p className="max-w-[58ch] text-sm text-fg-muted">
             Open to software support, Azure infrastructure, DevOps, and platform
             engineering opportunities.
           </p>
-        </motion.div>
+        </div>
 
         <motion.div
-          variants={fadeUp}
+          variants={itemLift}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, amount: "some" }}
+          viewport={VIEWPORT_ONCE}
           className="grid gap-10 md:grid-cols-12 md:gap-12"
         >
           <form
@@ -319,7 +319,7 @@ export const Contact = () => {
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.18, ease: EASE_OUT }}
+                  transition={{ duration: 0.18, ease: MOTION.ease }}
                   role="status"
                   aria-live="polite"
                   className={`inline-flex items-center gap-1.5 text-xs font-medium ${
